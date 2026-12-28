@@ -33,6 +33,13 @@ def test_one_example_selects_only_that_example(catalog):
     assert needs_runtime(result)
 
 
+def test_example_change_selects_facts_that_import_from_it(catalog):
+    _, _, facts = catalog
+    facts[0].path.write_text('sys.path.insert(0, str(ROOT / "quickstart" / "first"))\n')
+    assert selection(catalog, ["quickstart/first/main.py"])["facts"] == ["behavior"]
+    assert selection(catalog, ["quickstart/second/main.py"])["facts"] == []
+
+
 def test_fact_change_does_not_select_examples(catalog):
     assert selection(catalog, ["facts/behavior.py"])["facts"] == ["behavior"]
     assert not selection(catalog, ["facts/behavior.py"])["examples"]

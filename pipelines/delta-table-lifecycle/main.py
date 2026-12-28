@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "pysail==0.7.3",
+#   "pysail==0.8.0",
 #   "pyspark-client==4.1.3",
 #   "pyarrow==26.0.0",
 #   "pandas==3.0.6",

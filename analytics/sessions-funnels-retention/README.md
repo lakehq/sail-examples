@@ -1,7 +1,7 @@
 ---
 title: Sessions, funnels and cohort retention with SQL
 id: sessions-funnels-retention
-facts: [sql-clauses-to-rewrite, date-trunc-timestamp-ntz, day-of-week-numbering]
+facts: [sql-clauses-to-rewrite]
 summary: See where users drop out and which cohorts come back.
 description: Use when you analyze event or clickstream data and need sessions from exact time gaps, an ordered session-scoped conversion funnel, or weekly cohort retention that distinguishes observed inactivity from future weeks.
 tier: analytics
@@ -40,7 +40,7 @@ It prints a session summary, the ordered funnel and the retention matrix. Funnel
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +--------+-----+----------------------+----------------------+
@@ -95,5 +95,4 @@ in a long-lived application, manage that session and view lifetime explicitly.
 
 ## On Sail
 
-- Write the pivot with the DataFrame API (`groupBy(...).pivot(...)`). Sail does not support the SQL `PIVOT` clause.
 - Number sessions with `lag` and a running `sum`, as here, rather than with `session_window`, which Sail does not support.

@@ -37,9 +37,7 @@ For these eight bundled photos, every top label matches the photo's subject. Fiv
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 +---------------------+----------------+-----+

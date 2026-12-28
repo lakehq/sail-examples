@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "pysail==0.7.3",
+#   "pysail==0.8.0",
 #   "pyspark-client==4.1.3",
 #   "pyarrow==26.0.0",
 #   "pandas==3.0.6",
@@ -10,17 +10,20 @@
 """Route support tickets with a model from plain SQL, using Sail's built-in Jev functions.
 
 `jev_choice` asks a TypeSafe Jev model to pick one of several labels for each row. The query
-runs on distinct texts only, saves the answers, and joins them back. By default the example
-runs against the local TypeSafe stand-in that ships in pysail for Sail's own tests, so it needs
-no account and sends nothing off the machine. Set JEV_LIVE=1 and TYPESAFE_API_KEY to call the
-real service instead (row values are then sent to TypeSafe).
+runs on distinct texts only, saves the answers, and joins them back. By default a small local
+stand-in service answers with a keyword rule, so the example needs no account and sends nothing
+off the machine. Set JEV_LIVE=1 and TYPESAFE_API_KEY to call the real service instead (row values
+are then sent to TypeSafe).
 """
 
 import atexit
 import contextlib
+import json
 import os
 import shutil
 import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pyarrow as pa
 from pyspark.sql import DataFrame, SparkSession
@@ -61,16 +64,50 @@ def stand_in_route(text: str) -> str:
     return "how-to"
 
 
-def answer_with_rule(response: dict, body: dict) -> dict:
-    """Shape the stand-in's answer: choose a team by rule, with a fixed confidence."""
-    route = stand_in_route(str(body["state"]))
-    for answer in response["answers"].values():
-        if answer["type"] == "choice":
-            names = list(answer["probabilities"])
-            answer["choice"] = route
-            answer["confidence"] = 0.9
-            answer["probabilities"] = {n: 0.9 if n == route else 0.1 / (len(names) - 1) for n in names}
-    return response
+class StandIn(ThreadingHTTPServer):
+    """A local service that answers jev_choice requests with the rule above and records them.
+
+    It covers only what this example sends: `POST /v1/systemone` with choice questions.
+    """
+
+    daemon_threads = True
+    request_queue_size = 128  # Sail opens several connections at once
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), StandInHandler)
+        self.lock = threading.Lock()
+        self.requests: list[dict] = []
+
+
+class StandInHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        with self.server.lock:
+            self.server.requests.append(body)
+        route = stand_in_route(str(body["state"]))
+        answers = {}
+        for key, question in body["questions"].items():
+            names = list(question["criteria"])
+            choice = route if route in names else names[0]
+            others = 0.1 / max(len(names) - 1, 1)
+            answers[key] = {
+                "type": "choice",
+                "choice": choice,
+                "confidence": 0.9,
+                "probabilities": {name: 0.9 if name == choice else others for name in names},
+            }
+        usage = {"input_tokens": 0, "output_tokens": 0}
+        reply = json.dumps({"model": "stand-in", "usage": usage, "answers": answers}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(reply)))
+        self.end_headers()
+        self.wfile.write(reply)
+
+    def log_message(self, *_args):
+        pass
 
 
 def temp_dir(prefix: str) -> str:
@@ -81,28 +118,29 @@ def temp_dir(prefix: str) -> str:
 
 
 @contextlib.contextmanager
-def jev_service():
-    """Yield a request counter: the local stand-in by default, the real service with JEV_LIVE=1."""
-    if os.environ.get("JEV_LIVE") == "1":
-        yield None
-        return
-    # JevMock is the TypeSafe stand-in that pysail ships for Sail's own tests, not a stable API.
-    from pysail.testing.jev import JevMock
-
+def stand_in():
+    """Run the stand-in, point Sail's Jev functions at it, and yield it so its requests can be counted."""
     saved = {k: os.environ.get(k) for k in ("TYPESAFE_BASE_URL", "TYPESAFE_API_KEY")}
-    with JevMock() as mock:
-        mock.transform = answer_with_rule
-        # Set before the first Jev query, so the in-process Sail server sends requests to the stand-in.
-        os.environ["TYPESAFE_BASE_URL"] = mock.url
-        os.environ["TYPESAFE_API_KEY"] = "local-stand-in"
-        try:
-            yield mock
-        finally:
-            for key, value in saved.items():
-                if value is None:
-                    os.environ.pop(key, None)
-                else:
-                    os.environ[key] = value
+    service = StandIn()
+    threading.Thread(target=service.serve_forever, daemon=True).start()
+    # Set before the first Jev query, so the in-process Sail server sends requests to the stand-in.
+    os.environ["TYPESAFE_BASE_URL"] = f"http://127.0.0.1:{service.server_port}"
+    os.environ["TYPESAFE_API_KEY"] = "local-stand-in"
+    try:
+        yield service
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        service.shutdown()
+        service.server_close()
+
+
+def jev_service():
+    """The stand-in by default. With JEV_LIVE=1, Sail calls the real service and there is nothing to count."""
+    return contextlib.nullcontext() if os.environ.get("JEV_LIVE") == "1" else stand_in()
 
 
 def run(spark: SparkSession) -> dict[str, DataFrame]:
@@ -126,7 +164,7 @@ def run(spark: SparkSession) -> dict[str, DataFrame]:
         # Save the answers once: every later query reads them instead of calling the model again.
         answers_path = temp_dir("routes-")
         answers.write.mode("overwrite").parquet(answers_path)
-        requests = service.request_count if service is not None else None
+        requests = len(service.requests) if service is not None else None
 
     spark.read.parquet(answers_path).createOrReplaceTempView("routes")
     summary = spark.sql(

@@ -80,9 +80,9 @@ def test_release_override_reaches_standalone_scripts(monkeypatch, tmp_path):
 
     script = tmp_path / "main.py"
     script.write_text('# /// script\n# dependencies = ["pysail==0.1.0", "pillow==13.0.0"]\n# ///\n')
-    monkeypatch.setenv(SAIL_DEPS_OVERRIDE, '["pysail==0.7.3", "pyspark-client==4.1.3"]')
+    monkeypatch.setenv(SAIL_DEPS_OVERRIDE, '["pysail==0.8.0", "pyspark-client==4.1.3"]')
     command = script_command(script, "--input", "records.jsonl")
-    assert "pysail==0.7.3" in command
+    assert "pysail==0.8.0" in command
     assert "pysail==0.1.0" not in command
     assert "pillow==13.0.0" in command
     assert "--no-project" in command and "--isolated" in command

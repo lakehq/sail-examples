@@ -44,9 +44,7 @@ An existing export directory is rejected. The program prints per-query metrics a
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 +-------------+------------+----------+---------+----------------+------------------+-----------------+---------------------+------------------+------------------+------------------+

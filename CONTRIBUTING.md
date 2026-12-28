@@ -185,7 +185,7 @@ The override applies to the harness and all standalone CLI tests. To reproduce a
 compatibility run, copy `SAIL_EXAMPLES_SAIL_DEPS` from its recorded Sail requirements:
 
 ```bash
-SAIL_EXAMPLES_SAIL_DEPS='["pysail==0.7.3", "pyspark-client==4.1.3", "pyarrow==26.0.0", "pandas==3.0.6"]' \
+SAIL_EXAMPLES_SAIL_DEPS='["pysail==0.8.0", "pyspark-client==4.1.3", "pyarrow==26.0.0", "pandas==3.0.6"]' \
   uv run pytest -ra --ignore=tests/test_site.py
 ```
 

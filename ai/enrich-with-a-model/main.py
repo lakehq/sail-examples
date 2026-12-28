@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "pysail==0.7.3",
+#   "pysail==0.8.0",
 #   "pyspark-client==4.1.3",
 #   "pyarrow==26.0.0",
 #   "pandas==3.0.6",
@@ -97,7 +97,10 @@ class StandInModel:
             def log_message(self, *args):
                 pass
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(ThreadingHTTPServer):
+            request_queue_size = 128  # every task connects at once
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_port}/label"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
@@ -121,7 +124,7 @@ def make_ask(url: str):
                 # Retry rate limits and server errors with backoff; anything else is a real error.
                 if (error.code != 429 and error.code < 500) or attempt == ATTEMPTS - 1:
                     raise
-            except urllib.error.URLError:
+            except OSError:  # the connection was refused, dropped or timed out
                 if attempt == ATTEMPTS - 1:
                     raise
             time.sleep(0.5 * 2**attempt)

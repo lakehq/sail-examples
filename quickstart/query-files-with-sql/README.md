@@ -52,7 +52,7 @@ counts and the file's schema for you to explore.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +-----+-------------------+-------------------+------------+---------+
@@ -132,7 +132,7 @@ uv run quickstart/query-files-with-sql/main.py
 
 <!-- sail-output:start variant=queens -->
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +-----+-------------------+-------------------+------------+---------+

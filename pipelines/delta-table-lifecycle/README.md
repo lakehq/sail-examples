@@ -1,7 +1,7 @@
 ---
 title: Manage a Delta Lake table through its life
 id: delta-table-lifecycle
-facts: [delta-lake-support, partition-overwrite]
+facts: [delta-lake-support]
 summary: Evolve a Delta table and inspect its earlier versions.
 description: Use when you maintain a Delta Lake table over time (declare it, append, add a column, rebuild one partition, update, delete, merge late corrections) and want to check time travel across the versions this example creates.
 tier: pipelines
@@ -38,7 +38,7 @@ The table ends at version 7. Reading version 3 shows March 31 before the correct
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 versions
@@ -120,7 +120,6 @@ The same code runs on Apache Spark with the `delta-spark` package, its session e
 
 ## On Sail
 
-- On Sail, reads of some older versions after a Delta checkpoint can fail. This example checks versions 0 through 7 before the first checkpoint. Verify reads of the specific versions you need in longer table histories.
 - To add a column with an append and `mergeSchema`, do it the way this example does: a table created with `CREATE TABLE ... (columns) USING delta`, then an append whose new column is computed (here `sum(tip_amount)`). `ALTER TABLE ... ADD COLUMNS` also works.
 - Sail does not support `RESTORE`. Read old versions with `versionAsOf`. `DESCRIBE HISTORY`, `OPTIMIZE` and `VACUUM` work.
 

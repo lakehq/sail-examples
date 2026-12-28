@@ -60,9 +60,7 @@ this collection, not accuracy on every photo library.
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 a dog playing in the snow

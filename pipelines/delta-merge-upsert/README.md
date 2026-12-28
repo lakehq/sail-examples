@@ -49,7 +49,7 @@ version 0. Temporary table files are removed when the process exits.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 After MERGE:
@@ -121,7 +121,7 @@ uv run pipelines/delta-merge-upsert/main.py
 
 <!-- sail-output:start variant=ana-silver -->
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 After MERGE:

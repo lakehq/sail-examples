@@ -44,7 +44,7 @@ model, GPU or robot is needed.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +----------+-----+

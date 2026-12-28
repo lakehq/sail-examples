@@ -83,7 +83,7 @@ option, output datasets are temporary and removed at process exit.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 orders

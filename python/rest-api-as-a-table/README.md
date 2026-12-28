@@ -35,7 +35,7 @@ A small local service stands in for the API (`GET /tickets?page=N`, 50 tickets p
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +-------+------------+

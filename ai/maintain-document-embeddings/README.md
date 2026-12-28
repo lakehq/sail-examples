@@ -51,7 +51,7 @@ a supplied paragraph.
 
 ## Example output
 
-Current output · Sail 0.7.3 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 +-------+---------+------+--------------+--------------+-------------+-------------+
@@ -62,13 +62,13 @@ Current output · Sail 0.7.3 (revision 2).
 |updated|5        |6     |5             |2             |1            |3            |
 +-------+---------+------+--------------+--------------+-------------+-------------+
 
-+----+-------------+-----------------+-----------+---------------------------------------------------------------+
-|rank|doc_id       |score            |chunk_index|text                                                           |
-+----+-------------+-----------------+-----------+---------------------------------------------------------------+
-|1   |parquet-copy |1.0              |0          |Parquet stores data by column.                                 |
-|2   |parquet-guide|1.0              |0          |Parquet stores data by column.                                 |
-|3   |table-guide  |0.581671953201294|0          |Delta Lake adds transactions and time travel to Parquet tables.|
-+----+-------------+-----------------+-----------+---------------------------------------------------------------+
++----+-------------+------+-----------+---------------------------------------------------------------+
+|rank|doc_id       |score |chunk_index|text                                                           |
++----+-------------+------+-----------+---------------------------------------------------------------+
+|1   |parquet-copy |1.0   |0          |Parquet stores data by column.                                 |
+|2   |parquet-guide|1.0   |0          |Parquet stores data by column.                                 |
+|3   |table-guide  |0.5817|0          |Delta Lake adds transactions and time travel to Parquet tables.|
++----+-------------+------+-----------+---------------------------------------------------------------+
 
 The demo uses isolated temporary state. Use --documents and --state-dir to retain your table.
 ```

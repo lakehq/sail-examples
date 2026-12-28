@@ -57,7 +57,7 @@ an over-refund, with net -100. Amounts are never clipped to hide a discrepancy.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 orders

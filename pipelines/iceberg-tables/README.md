@@ -37,7 +37,7 @@ The table goes through five snapshots. The first holds January's 182 rows, and t
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 snapshots
@@ -100,7 +100,6 @@ Apache Iceberg does not yet publish a Spark runtime for Apache Spark 4.2, the ve
 ## On Sail
 
 - This example reads snapshot ids from the table's metadata files. Iceberg's metadata tables, such as `daily_trips.snapshots` and `daily_trips.history`, list them too.
-- Sail lists the partition column last in the table's schema. Select columns by name rather than by position.
 
 ## Data
 

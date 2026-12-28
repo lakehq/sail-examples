@@ -37,9 +37,7 @@ On these 73 sample clips, the transcripts have a character error rate of about 5
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 +----------------+-------+--------------------------------------------------------------------------------+

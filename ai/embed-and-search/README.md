@@ -35,9 +35,7 @@ The first run downloads the model (about 90 MB) from Hugging Face into the local
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 Which table formats add transactions and snapshots on top of Parquet files?
@@ -68,5 +66,5 @@ The cross join scores every query against every document. Check that this query-
 
 ## On Sail
 
-- The vector functions take `ARRAY<FLOAT>`. Sail also rejects Arrow fixed-size lists (as written by NumPy or PyArrow), so cast them with `CAST(col AS ARRAY<FLOAT>)` first.
+- The vector functions take `ARRAY<FLOAT>`, not `ARRAY<DOUBLE>`. Cast with `CAST(col AS ARRAY<FLOAT>)` first.
 - Python UDFs run inside the Sail server process. ONNX Runtime releases the GIL while it runs the model.
