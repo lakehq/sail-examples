@@ -10,6 +10,8 @@ FACT = {
         same values on both).""",
     "engines": ["sail", "spark"],
     "order": 4,
+    # Sail's approximation depends on its parallelism, which otherwise follows the machine's cores.
+    "env": {"SAIL_EXECUTION__DEFAULT_PARALLELISM": "16"},
 }
 
 from pyspark.sql import functions as F
