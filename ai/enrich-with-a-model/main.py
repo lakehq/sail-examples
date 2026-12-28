@@ -15,6 +15,7 @@ for the model so the example runs offline; replace `ask_model` with your model c
 """
 
 import atexit
+import http.client
 import json
 import shutil
 import tempfile
@@ -124,7 +125,7 @@ def make_ask(url: str):
                 # Retry rate limits and server errors with backoff; anything else is a real error.
                 if (error.code != 429 and error.code < 500) or attempt == ATTEMPTS - 1:
                     raise
-            except OSError:  # the connection was refused, dropped or timed out
+            except (OSError, http.client.HTTPException):  # the connection was lost or the reply cut short
                 if attempt == ATTEMPTS - 1:
                     raise
             time.sleep(0.5 * 2**attempt)

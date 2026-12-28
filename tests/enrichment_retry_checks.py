@@ -1,4 +1,7 @@
-"""A model service that loses its first two connections, run in the engine's environment."""
+"""A model service that fails its first three replies, run in the engine's environment.
+
+The function is called directly: through Spark, the engine's own task retry can hide a failure.
+"""
 
 import importlib.util
 import json
@@ -6,6 +9,8 @@ import socket
 import struct
 import threading
 from pathlib import Path
+
+import pyarrow as pa
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -24,9 +29,9 @@ def serve(listener, connections):
         connections.append(client.recv(65536))
         if len(connections) == 1:  # reset: the client sees ConnectionResetError
             client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
-        elif len(connections) > 2:  # the second connection closes without a reply
+        elif len(connections) > 2:  # the second closes without a reply, the third part way through one
             head = f"HTTP/1.1 200 OK\r\nContent-Length: {len(reply)}\r\nConnection: close\r\n\r\n"
-            client.sendall(head.encode() + reply)
+            client.sendall(head.encode() + (reply[:5] if len(connections) == 3 else reply))
         client.close()
 
 
@@ -35,10 +40,8 @@ def check(spark, engine):
     connections: list[bytes] = []
     threading.Thread(target=serve, args=(listener, connections), daemon=True).start()
     url = f"http://127.0.0.1:{listener.getsockname()[1]}/label"
-    texts = spark.createDataFrame([("It crashes",)], "text string").coalesce(1)
-    rows = [
-        tuple(r) for r in texts.mapInArrow(example().make_ask(url), "text string, label string").collect()
-    ]
-    assert rows == [("It crashes", "bug")], rows
-    assert len(connections) == 3, f"{len(connections)} connections"
+    texts = pa.RecordBatch.from_pydict({"text": ["It crashes"]})
+    rows = [row for batch in example().make_ask(url)(iter([texts])) for row in batch.to_pylist()]
+    assert rows == [{"text": "It crashes", "label": "bug"}], rows
+    assert len(connections) == 4, f"{len(connections)} connections"
     return {"connections": len(connections)}
