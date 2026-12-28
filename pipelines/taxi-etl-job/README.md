@@ -1,7 +1,7 @@
 ---
 title: Build a batch ETL job with data quality checks
 id: taxi-etl-job
-facts: [partition-overwrite, schema-inference, date-trunc-timestamp-ntz]
+facts: [schema-inference]
 summary: Build reporting tables from raw taxi files with data quality checks.
 description: Use when you build a batch pipeline that turns raw files into clean, partitioned Parquet and reporting tables, preserves original rejected records with their source provenance, removes clean duplicates, and replaces one month's outputs on a completed re-run.
 tier: pipelines
@@ -37,7 +37,7 @@ Of 660,218 raw records, 24,946 fail a rule and 635,272 are kept. Most rejected r
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +--------+-------------+------------------+----------+----------------------+---------------------+
@@ -100,7 +100,7 @@ only showing top 5 rows
 
    A condition that comes out NULL counts as failed, so a row is never kept because a value it was checked on was missing. Each rejected occurrence keeps its original source row in a `source_record` struct, captured before casts, plus `reject_reason`, the scheduled `month`, relative `source_file` and verified `source_sha256`. The twelve pinned source files share one raw schema. A different source schema or an invalid cast may fail the job before these rules run; this is not a general malformed-file parser. Duplicate zone lookup IDs fail explicitly instead of multiplying source records.
 3. **Duplicates.** `dropDuplicates()` removes rows that are identical in every column of the clean schema. Unused original fields and source provenance do not change that identity. Rejected occurrences are never deduplicated: two identical bad input rows remain two rejected rows. Source-file provenance is not a unique physical-row identifier.
-4. **One clean and reject directory per month.** `write_month` replaces `clean/month=N` and `rejects/month=N`, including an empty reject partition when a corrected month has no rejected rows. Other months are left alone. The two writes are separate operations, not an atomic transaction; an interruption can leave them inconsistent until a complete re-run. The job re-runs March and compares the clean row count and a checksum (the sum of every row's `hash`). This is a consistency check, not a collision-free proof of row equality. Small adversarial fixtures also compare the persisted rejected payloads as exact multisets and check that a reject-free re-run clears stale rejects.
+4. **One clean and reject directory per month.** `write_month` replaces `clean/month=N` and `rejects/month=N`, including an empty reject partition when a corrected month has no rejected rows. Other months are left alone. By default, `mode("overwrite").partitionBy("month")` on the whole folder would replace every month. The two writes are separate operations, not an atomic transaction; an interruption can leave them inconsistent until a complete re-run. The job re-runs March and compares the clean row count and a checksum (the sum of every row's `hash`). This is a consistency check, not a collision-free proof of row equality. Small adversarial fixtures also compare the persisted rejected payloads as exact multisets and check that a reject-free re-run clears stale rejects.
 5. **Read back with the declared schema.** `spark.read.schema(CLEAN_SCHEMA).parquet(clean)` reads all months as one table, with `month` typed from the directory names.
 6. **Rejects and reporting tables.** The returned `rejected` DataFrame reads the persisted rejected rows, and `quality` counts them by reason. Daily totals and borough-by-month counts are written as Parquet for a dashboard or a downstream job. Temporary output directories are removed when the script exits; choose durable paths when adapting `write_month` for your own job.
 
@@ -110,7 +110,6 @@ Turn the loop in `run` into a job that takes the month as an argument, and run i
 
 ## On Sail
 
-- Write each partition's own directory, as here, to replace one partition. Sail does not support dynamic partition overwrite for Parquet: `mode("overwrite").partitionBy("month")` replaces every month, even with `spark.sql.sources.partitionOverwriteMode` set to `dynamic`. Apache Spark replaces only the months in the data. Delta Lake tables follow that setting on both engines, and Delta Lake's `replaceWhere` works on both.
 - Read partitioned data with a schema. Without one, Sail returns partition columns as strings, while Apache Spark infers numbers and dates.
 
 ## Data

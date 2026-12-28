@@ -87,6 +87,47 @@
           "revision_reason": "Reviewed the small cosine-score change after the Python 3.14 compatible ONNX Runtime upgrade; semantic checks remain unchanged"
         }
       ]
+    },
+    {
+      "output": "+-------+---------+------+--------------+--------------+-------------+-------------+\n|phase  |documents|chunks|unique_content|encoded_chunks|encoder_calls|reused_chunks|\n+-------+---------+------+--------------+--------------+-------------+-------------+\n|initial|4        |5     |5             |5             |1            |0            |\n|no-op  |5        |6     |5             |0             |0            |5            |\n|updated|5        |6     |5             |2             |1            |3            |\n+-------+---------+------+--------------+--------------+-------------+-------------+\n\n+----+-------------+------+-----------+---------------------------------------------------------------+\n|rank|doc_id       |score |chunk_index|text                                                           |\n+----+-------------+------+-----------+---------------------------------------------------------------+\n|1   |parquet-copy |1.0   |0          |Parquet stores data by column.                                 |\n|2   |parquet-guide|1.0   |0          |Parquet stores data by column.                                 |\n|3   |table-guide  |0.5817|0          |Delta Lake adds transactions and time travel to Parquet tables.|\n+----+-------------+------+-----------+---------------------------------------------------------------+\n\nThe demo uses isolated temporary state. Use --documents and --state-dir to retain your table.\n",
+      "runs": [
+        {
+          "sail": "0.8.0",
+          "python": "3.14.7",
+          "captured_at": "2026-12-28T18:54:05.591659+00:00",
+          "script_sha256": "5be3ab940fde30fcd52b9bcc3037c45c219ddbed2c47621451160edeeb8ad31a",
+          "packages": {
+            "PyYAML": "6.0.5",
+            "certifi": "2026.10.19",
+            "charset-normalizer": "3.5.3",
+            "filelock": "4.7.0",
+            "flatbuffers": "26.12.11",
+            "fsspec": "2026.9.0",
+            "googleapis-common-protos": "1.76.0",
+            "grpcio": "1.86.1",
+            "grpcio-status": "1.86.1",
+            "hf-xet": "1.8.2",
+            "huggingface-hub": "0.36.0",
+            "idna": "3.22",
+            "numpy": "2.5.4",
+            "onnxruntime": "1.31.1",
+            "packaging": "26.4",
+            "pandas": "3.0.6",
+            "protobuf": "7.37.1",
+            "pyarrow": "26.0.0",
+            "pysail": "0.8.0",
+            "pyspark-client": "4.1.3",
+            "python-dateutil": "4.0.0",
+            "requests": "2.34.2",
+            "tokenizers": "0.22.1",
+            "tqdm": "4.70.2",
+            "typing_extensions": "4.16.0",
+            "tzdata": "2026.6",
+            "urllib3": "2.8.1",
+            "zstandard": "0.26.0"
+          }
+        }
+      ]
     }
   ]
 }

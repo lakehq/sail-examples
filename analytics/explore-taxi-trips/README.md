@@ -1,7 +1,7 @@
 ---
 title: Explore a year of taxi trips with SQL
 id: explore-taxi-trips
-facts: [query-files-directly, day-of-week-numbering, approximate-results-differ]
+facts: [query-files-directly, approximate-results-differ]
 summary: Find seasonal trends and rush hours in a year of NYC taxi trips.
 description: Use when you want to analyze a real dataset on your laptop with SQL (read a folder of Parquet files as one table, filter out bad records, trend by month, find peak hours, compute exact medians and percentiles, rank within groups).
 tier: analytics
@@ -37,7 +37,7 @@ Of the 660,218 records, 635,426 pass the checks. Trips peak on weekday evenings:
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 cleaning
@@ -126,7 +126,6 @@ The zone lookup includes the boroughs `Unknown` and `N/A` (outside NYC), so they
 
 ## On Sail
 
-- Use `dayofweek()` for the day of the week. `EXTRACT(DOW FROM ts)` numbers Sunday 0 on Sail and 1 on Apache Spark.
 - Use `percentile()` and `median()` when results must be exact. `percentile_approx` can return different approximations on Sail and on Apache Spark.
 
 ## Data

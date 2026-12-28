@@ -40,7 +40,7 @@ SHA-256s are pinned; a checksum mismatch fails the run.
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 quality

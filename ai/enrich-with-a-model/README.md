@@ -35,7 +35,7 @@ A small local service stands in for the model, so the example runs offline with 
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0 (revision 2).
 
 ```text
 +-------+-------+
@@ -60,7 +60,7 @@ Current output · Sail 0.7.3.
 ## How it works
 
 1. **Reduce.** `tickets.select("text").distinct()` turns 20,000 rows into 48 texts, spread over `ASK_TASKS` partitions.
-2. **Ask.** `mapInArrow` sends each partition's texts to the model through a thread pool of `REQUESTS_PER_TASK` workers. With `ASK_TASKS` tasks, at most `ASK_TASKS * REQUESTS_PER_TASK` requests are in flight at once. Rate-limit responses (HTTP 429) and server errors are retried with backoff.
+2. **Ask.** `mapInArrow` sends each partition's texts to the model through a thread pool of `REQUESTS_PER_TASK` workers. With `ASK_TASKS` tasks, at most `ASK_TASKS * REQUESTS_PER_TASK` requests are in flight at once. Rate-limit responses (HTTP 429), server errors and lost connections are retried with backoff.
 3. **Save.** The answers are written to Parquet once and read back. Later steps join against the saved answers, so they do not call the model.
 4. **Integrate.** The saved answers join back onto all 20,000 tickets.
 

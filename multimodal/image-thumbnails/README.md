@@ -33,7 +33,7 @@ uv run multimodal/image-thumbnails/main.py
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +------+------+-------------+---------------+----------------+

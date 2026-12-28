@@ -5,8 +5,8 @@ FACT = {
     "core": True,
     "text": """For embeddings, store vectors as `ARRAY<FLOAT>` and use `vector_cosine_similarity`,
         `vector_inner_product` and `vector_l2_distance` (Spark 4.2 has them too). Both engines reject
-        `ARRAY<DOUBLE>`; Sail also rejects Arrow fixed-size lists (as written by NumPy or PyArrow), which
-        Spark accepts. `CAST(col AS ARRAY<FLOAT>)` first.""",
+        `ARRAY<DOUBLE>`; `CAST(col AS ARRAY<FLOAT>)` first. Fixed-size lists of 32-bit floats, as
+        PyArrow can write, work directly.""",
     "engines": ["sail", "spark"],
     "order": 1,
 }
@@ -48,13 +48,12 @@ def check(spark, engine):
     pq.write_table(pa.table({"e": pa.array([[1.0, 0.0]], pa.list_(pa.float32(), 2))}), path)
     spark.read.parquet(str(path)).createOrReplaceTempView("fsl")
     double_rejected = rejected(spark, f"SELECT vector_cosine_similarity({D.format(1, 0)}, {D.format(1, 0)})")
-    fixed_rejected = rejected(spark, "SELECT vector_cosine_similarity(e, e) FROM fsl")
-    cast_ok = scalar(
-        spark, "SELECT vector_cosine_similarity(CAST(e AS ARRAY<FLOAT>), CAST(e AS ARRAY<FLOAT>)) FROM fsl"
-    )
-    assert abs(cast_ok - 1.0) < 1e-6, cast_ok
-    if engine == "sail":
-        assert double_rejected and fixed_rejected, "Sail now accepts other array types; update this fact"
-    else:
-        assert double_rejected and not fixed_rejected, "Spark's array-type handling changed; update this fact"
-    return {"double_rejected": double_rejected, "fixed_size_list_rejected": fixed_rejected}
+    assert double_rejected, f"ARRAY<DOUBLE> handling changed on {engine}; update this fact"
+    # No cast, and the values are compared, so any failure here fails the check.
+    fixed_size = {
+        name: scalar(spark, f"SELECT {name}(e, e) FROM fsl")
+        for name in ("vector_cosine_similarity", "vector_inner_product", "vector_l2_distance")
+    }
+    expected = {"vector_cosine_similarity": 1.0, "vector_inner_product": 1.0, "vector_l2_distance": 0.0}
+    assert fixed_size == expected, fixed_size
+    return {"double_rejected": double_rejected, "fixed_size_list": fixed_size}

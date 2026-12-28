@@ -35,11 +35,11 @@ Running `migrate/test-spark-code-with-pytest/main.py` runs the four tests in `mi
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 ....                                                                     [100%]
-4 passed in 1.25s
+4 passed in 1.50s
 ```
 
 <!-- sail-output:end -->

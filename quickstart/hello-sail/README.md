@@ -35,7 +35,7 @@ uv run quickstart/hello-sail/main.py
 
 ## Example output
 
-Current output · Sail 0.7.3 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 +-----------+------+------+--------+----------+

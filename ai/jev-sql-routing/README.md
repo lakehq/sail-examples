@@ -29,7 +29,7 @@ Run all commands below from the repository root (`sail-examples/`):
 uv run ai/jev-sql-routing/main.py
 ```
 
-By default the example runs against the local TypeSafe stand-in that ships in pysail for Sail's own tests (`pysail.testing.jev.JevMock`). It needs no account, and nothing leaves the machine. The stand-in picks a team with a keyword rule.
+By default the example answers from a small stand-in service inside `main.py`. It needs no account, and nothing leaves the machine. The stand-in picks a team with a keyword rule, so its answers and its 0.9 confidence say nothing about the quality of the real model.
 
 To call the real service, set `JEV_LIVE=1` and `TYPESAFE_API_KEY` in the environment of the process that runs Sail. Ticket texts are then sent to TypeSafe, and the answers come from the Jev model.
 
@@ -37,7 +37,7 @@ To call the real service, set `JEV_LIVE=1` and `TYPESAFE_API_KEY` in the environ
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 +-------+-------+

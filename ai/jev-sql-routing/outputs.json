@@ -24,6 +24,28 @@
             "tzdata": "2026.6",
             "zstandard": "0.25.0"
           }
+        },
+        {
+          "sail": "0.8.0",
+          "python": "3.14.7",
+          "captured_at": "2026-12-28T19:09:03.732760+00:00",
+          "script_sha256": "cd9d36a52bed75473b3495585bb5d28eadf7a12883ea00168f968dab194c487e",
+          "packages": {
+            "PyYAML": "6.0.5",
+            "googleapis-common-protos": "1.76.0",
+            "grpcio": "1.86.1",
+            "grpcio-status": "1.86.1",
+            "numpy": "2.5.5",
+            "pandas": "3.0.6",
+            "protobuf": "7.37.1",
+            "pyarrow": "26.0.0",
+            "pysail": "0.8.0",
+            "pyspark-client": "4.1.3",
+            "python-dateutil": "4.0.0",
+            "typing_extensions": "4.16.0",
+            "tzdata": "2026.6",
+            "zstandard": "0.26.0"
+          }
         }
       ]
     }

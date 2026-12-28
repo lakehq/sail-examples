@@ -45,6 +45,45 @@
             "urllib3": "2.8.0",
             "zstandard": "0.25.0"
           }
+        },
+        {
+          "sail": "0.8.0",
+          "python": "3.14.7",
+          "captured_at": "2026-12-28T18:54:35.869363+00:00",
+          "script_sha256": "fd60c2c66c74694f66b50a184835371b1200ed212ad8d28389bf567c608a725b",
+          "packages": {
+            "PyYAML": "6.0.5",
+            "av": "18.0.0",
+            "certifi": "2026.10.19",
+            "charset-normalizer": "3.5.3",
+            "ctranslate2": "4.8.2",
+            "faster-whisper": "1.2.1",
+            "filelock": "4.7.0",
+            "flatbuffers": "26.12.11",
+            "fsspec": "2026.9.0",
+            "googleapis-common-protos": "1.76.0",
+            "grpcio": "1.86.1",
+            "grpcio-status": "1.86.1",
+            "hf-xet": "1.8.2",
+            "huggingface-hub": "0.36.0",
+            "idna": "3.22",
+            "numpy": "2.5.4",
+            "onnxruntime": "1.31.1",
+            "packaging": "26.4",
+            "pandas": "3.0.6",
+            "protobuf": "7.37.1",
+            "pyarrow": "26.0.0",
+            "pysail": "0.8.0",
+            "pyspark-client": "4.1.3",
+            "python-dateutil": "4.0.0",
+            "requests": "2.34.2",
+            "tokenizers": "0.22.1",
+            "tqdm": "4.70.1",
+            "typing_extensions": "4.16.0",
+            "tzdata": "2026.6",
+            "urllib3": "2.8.1",
+            "zstandard": "0.26.0"
+          }
         }
       ]
     }

@@ -46,6 +46,28 @@
             "tzdata": "2026.6",
             "zstandard": "0.25.0"
           }
+        },
+        {
+          "sail": "0.8.0",
+          "python": "3.14.7",
+          "captured_at": "2026-12-28T18:53:59.105426+00:00",
+          "script_sha256": "56a3799d2e92795b85e246f49fd6dcfa7be6a2421c26d65feb08bda7fa2a5155",
+          "packages": {
+            "PyYAML": "6.0.5",
+            "googleapis-common-protos": "1.76.0",
+            "grpcio": "1.86.1",
+            "grpcio-status": "1.86.1",
+            "numpy": "2.5.5",
+            "pandas": "3.0.6",
+            "protobuf": "7.37.1",
+            "pyarrow": "26.0.0",
+            "pysail": "0.8.0",
+            "pyspark-client": "4.1.3",
+            "python-dateutil": "4.0.0",
+            "typing_extensions": "4.16.0",
+            "tzdata": "2026.6",
+            "zstandard": "0.26.0"
+          }
         }
       ]
     }
@@ -76,6 +98,28 @@
                 "typing_extensions": "4.16.0",
                 "tzdata": "2026.6",
                 "zstandard": "0.25.0"
+              }
+            },
+            {
+              "sail": "0.8.0",
+              "python": "3.14.7",
+              "captured_at": "2026-12-28T18:53:59.962059+00:00",
+              "script_sha256": "172ba9c3dbb6bce756900fbb78c16873f3ee52ac09e74234458448516bc3fe73",
+              "packages": {
+                "PyYAML": "6.0.5",
+                "googleapis-common-protos": "1.76.0",
+                "grpcio": "1.86.1",
+                "grpcio-status": "1.86.1",
+                "numpy": "2.5.5",
+                "pandas": "3.0.6",
+                "protobuf": "7.37.1",
+                "pyarrow": "26.0.0",
+                "pysail": "0.8.0",
+                "pyspark-client": "4.1.3",
+                "python-dateutil": "4.0.0",
+                "typing_extensions": "4.16.0",
+                "tzdata": "2026.6",
+                "zstandard": "0.26.0"
               }
             }
           ]

@@ -35,9 +35,7 @@ The first run downloads the all-MiniLM-L6-v2 ONNX model (about 90 MB) into the H
 
 ## Example output
 
-Recorded output · Sail 0.7.3.
-
-The example has changed since this capture. This output comes from the earlier script.
+Current output · Sail 0.8.0.
 
 ```text
 +----------------+-----+------+

@@ -38,6 +38,9 @@ def select_changes(paths, examples, facts, read_before, root=ROOT):
                 if readme_runtime_inputs(current, path) == readme_runtime_inputs(read_before(path), path):
                     continue
             selected["examples"].add(directories[directory])
+            # A fact may import code from an example; it names the example's folder in its source.
+            name = Path(directory).name
+            selected["facts"].update(fact.id for fact in facts if f'"{name}"' in fact.path.read_text())
         elif path.startswith("tests/test_") and path.endswith(".py") and (root / path).is_file():
             selected["tests"].add(path)
         elif (

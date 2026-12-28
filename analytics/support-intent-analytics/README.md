@@ -61,7 +61,7 @@ for both text sources; a successful run alone does not establish routing quality
 
 ## Example output
 
-Current output · Sail 0.7.3 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 +------------+-----+-----------------+----------------+----------------+------------+----------------+--------+--------+---------------+

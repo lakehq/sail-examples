@@ -2,7 +2,7 @@
 
 The Sail engine's dependencies come from `engines.toml`. To check another Sail
 release without editing the pins, set SAIL_EXAMPLES_SAIL_DEPS to a JSON list of
-requirements, for example '["pysail==0.7.3", "pyspark-client==4.1.3", "pyarrow==26.0.0", "pandas==3.0.6"]'.
+requirements, for example '["pysail==0.8.0", "pyspark-client==4.1.3", "pyarrow==26.0.0", "pandas==3.0.6"]'.
 """
 
 import argparse

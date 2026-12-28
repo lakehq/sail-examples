@@ -5,8 +5,7 @@ FACT = {
     "text": """Sail reads and writes Apache Iceberg tables with no extra package: `format("iceberg")` writes
         to a path (including `partitionBy`, append and overwrite), `CREATE TABLE ... USING iceberg LOCATION`,
         `UPDATE`, `DELETE`, `MERGE INTO`, and time travel to a snapshot with `option("snapshot-id", id)` or
-        `VERSION AS OF id`. The metadata tables `t.snapshots` and `t.history` list the snapshot ids. In a
-        table created with `PARTITIONED BY`, Sail lists the partition columns last; select columns by name.""",
+        `VERSION AS OF id`. The metadata tables `t.snapshots` and `t.history` list the snapshot ids.""",
     "engines": ["sail"],
     "order": 2,
 }
@@ -58,5 +57,5 @@ def check(spark, engine):
         f"PARTITIONED BY (month) LOCATION '{declared}'"
     )
     columns = spark.table("iceberg_declared").columns
-    assert columns == ["day", "v", "month"], f"declared columns now read back as {columns}; update this fact"
+    assert columns == ["month", "day", "v"], f"declared columns read back as {columns}"
     return {"snapshots": len(ids), "history": len(history), "first_snapshot_rows": first}

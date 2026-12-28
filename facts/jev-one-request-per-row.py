@@ -10,38 +10,31 @@ FACT = {
     "order": 3,
 }
 
-import os
+import sys
+from pathlib import Path
 
 JEV = "jev_choice(t, 'Route', map('billing', 'Payments', 'bug', 'Errors')).choice"
 
 
-def ask(spark, mock, sql: str) -> tuple[int, int, int]:
-    mock.reset()
+def ask(spark, service, sql: str) -> tuple[int, int, int]:
+    service.requests.clear()
     rows = len(spark.sql(sql).collect())
-    questions = sum(len(r["body"]["questions"]) for r in mock.requests)
-    return rows, mock.request_count, questions
+    questions = sum(len(r["questions"]) for r in service.requests)
+    return rows, len(service.requests), questions
 
 
 def check(spark, engine):
-    from pysail.testing.jev import JevMock
+    # The stand-in service lives in the example that this fact supports.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ai" / "jev-sql-routing"))
+    from main import stand_in
 
-    saved = {k: os.environ.get(k) for k in ("TYPESAFE_BASE_URL", "TYPESAFE_API_KEY")}
-    with JevMock() as mock:
-        os.environ["TYPESAFE_BASE_URL"] = mock.url
-        os.environ["TYPESAFE_API_KEY"] = "local-stand-in"
-        try:
-            adjacent = ask(spark, mock, f"SELECT {JEV} FROM (SELECT 'same text' AS t FROM range(5))")
-            alternating = ask(
-                spark,
-                mock,
-                f"SELECT {JEV} FROM (SELECT IF(id % 2 = 0, 'text a', 'text b') AS t FROM range(10))",
-            )
-        finally:
-            for key, value in saved.items():
-                if value is None:
-                    os.environ.pop(key, None)
-                else:
-                    os.environ[key] = value
+    with stand_in() as service:
+        adjacent = ask(spark, service, f"SELECT {JEV} FROM (SELECT 'same text' AS t FROM range(5))")
+        alternating = ask(
+            spark,
+            service,
+            f"SELECT {JEV} FROM (SELECT IF(id % 2 = 0, 'text a', 'text b') AS t FROM range(10))",
+        )
     assert adjacent == (5, 1, 5), f"5 adjacent identical rows: (rows, requests, questions) = {adjacent}"
     assert alternating == (10, 10, 10), f"10 alternating rows: (rows, requests, questions) = {alternating}"
     return {"adjacent_identical": adjacent, "alternating_two_texts": alternating}

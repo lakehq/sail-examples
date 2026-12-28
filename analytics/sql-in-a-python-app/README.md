@@ -37,7 +37,7 @@ It prints the busiest Manhattan pickup zones in the first week of January 2024. 
 
 ## Example output
 
-Current output · Sail 0.7.3.
+Current output · Sail 0.8.0.
 
 ```text
 Busiest Manhattan pickup zones, January 1 to 7, 2024:

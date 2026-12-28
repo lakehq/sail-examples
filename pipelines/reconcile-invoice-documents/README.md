@@ -59,7 +59,7 @@ Amounts are parsed with `Decimal`, without floating-point rounding or a toleranc
 
 ## Example output
 
-Current output · Sail 0.7.3 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 documents

@@ -61,6 +61,16 @@ def check(spark, engine):
     sql_v0 = spark.sql(f"SELECT count(*) FROM delta.`{path}` VERSION AS OF 0").first()[0]
     assert sql_v0 == 2, f"VERSION AS OF 0 gave {sql_v0}"
 
+    # Versions stay readable once the log has a checkpoint.
+    long_path = str(Path(tempfile.mkdtemp()) / "long")
+    for v in range(12):
+        spark.range(v, v + 1).write.format("delta").mode("append").save(long_path)
+    assert list(Path(long_path, "_delta_log").glob("*.checkpoint*.parquet")), "no checkpoint was written"
+    long_versions = [
+        spark.read.format("delta").option("versionAsOf", v).load(long_path).count() for v in range(12)
+    ]
+    assert long_versions == list(range(1, 13)), f"versions after a checkpoint {long_versions}"
+
     # Adding a column: a declared table, then a mergeSchema append whose new column is computed.
     declared = str(Path(tempfile.mkdtemp()) / "d")
     spark.sql(f"CREATE TABLE delta_declared (k INT, v DOUBLE) USING delta LOCATION '{declared}'")

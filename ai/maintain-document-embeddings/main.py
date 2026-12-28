@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "certifi==2026.10.19",
-#   "pysail==0.7.3",
+#   "pysail==0.8.0",
 #   "pyspark-client==4.1.3",
 #   "pyarrow==26.0.0",
 #   "pandas==3.0.6",
@@ -793,7 +793,8 @@ if __name__ == "__main__":
         else:
             result = run(spark)
             result["updates"].show(truncate=False)
-            result["top3"].show(truncate=False)
+            # Shown to 4 places: the last digits of a model score differ between processors.
+            result["top3"].withColumn("score", F.round("score", 4)).show(truncate=False)
             print(
                 "The demo uses isolated temporary state. Use --documents and --state-dir to retain your table."
             )
