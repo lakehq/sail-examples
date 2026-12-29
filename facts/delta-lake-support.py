@@ -16,7 +16,7 @@ FACT = {
     "engines": ["sail", "spark"],
     "spark_extras": ["delta"],
     "order": 1,
-    "timeout": 300,
+    "timeout": 180,
 }
 
 import tempfile
