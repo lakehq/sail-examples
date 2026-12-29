@@ -41,7 +41,7 @@ temporary and is removed when the process exits.
 
 ## Example output
 
-Current output · Sail 0.8.0 (revision 2).
+Current output · Sail 0.8.0 (revision 3).
 
 ```text
 +---------+--------------+-------+--------+
@@ -156,10 +156,13 @@ chooses another root. The console is a preview. This separate export happens
 after the state commit, so an export failure can leave committed state without
 that run's outcome files; replay is still needed to obtain a new outcome report.
 
-Input must fit the declared string/integer schema; malformed JSON or unrepresentable values fail
-the read. Rule rejections apply to rows read successfully. Use one writer and
-a local POSIX filesystem. Retained tombstones and conflict records must remain
-in the authoritative table even though an application queries only active rows.
+Each line is one JSON object. `source_version` must be a 64-bit integer and the other
+fields must be strings; any field may be null. The command checks every line before
+it reads the batch, so malformed JSON or a version such as `1.9`, `"7"` or `1e2`
+stops it before the state changes. Rule rejections apply to rows read successfully.
+Use one writer and a local POSIX filesystem. Retained tombstones and conflict
+records must remain in the authoritative table even though an application queries
+only active rows.
 
 This applies captured replacement changes. Source capture, streaming, arbitrary
 mid-commit crash recovery and distributed writer coordination are outside its
