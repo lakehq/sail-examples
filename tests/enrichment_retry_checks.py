@@ -1,4 +1,4 @@
-"""A model service that fails its first three replies, run in the engine's environment.
+"""Model services that fail in different ways, run in the engine's environment.
 
 The function is called directly: through Spark, the engine's own task retry can hide a failure.
 """
@@ -8,6 +8,7 @@ import json
 import socket
 import struct
 import threading
+import urllib.error
 from pathlib import Path
 
 import pyarrow as pa
@@ -35,13 +36,40 @@ def serve(listener, connections):
         client.close()
 
 
-def check(spark, engine):
+def serve_statuses(listener, statuses, connections):
+    """Answer each request with the next status; 200 carries a label."""
+    for status in statuses:
+        client, _ = listener.accept()
+        connections.append(client.recv(65536))
+        body = json.dumps({"label": "bug"}).encode() if status == 200 else b"{}"
+        head = f"HTTP/1.1 {status} x\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+        client.sendall(head.encode() + body)
+        client.close()
+
+
+def ask(server, *args):
+    """The labels, or the HTTP status of the error raised, and the number of connections made."""
     listener = socket.create_server(("127.0.0.1", 0))
     connections: list[bytes] = []
-    threading.Thread(target=serve, args=(listener, connections), daemon=True).start()
+    threading.Thread(target=server, args=(listener, *args, connections), daemon=True).start()
     url = f"http://127.0.0.1:{listener.getsockname()[1]}/label"
     texts = pa.RecordBatch.from_pydict({"text": ["It crashes"]})
-    rows = [row for batch in example().make_ask(url)(iter([texts])) for row in batch.to_pylist()]
-    assert rows == [{"text": "It crashes", "label": "bug"}], rows
-    assert len(connections) == 4, f"{len(connections)} connections"
-    return {"connections": len(connections)}
+    try:
+        rows = [row for batch in example().make_ask(url)(iter([texts])) for row in batch.to_pylist()]
+        return [row["label"] for row in rows], len(connections)
+    except urllib.error.HTTPError as error:
+        return error.code, len(connections)
+
+
+def check(spark, engine):
+    observed = {"lost connections": ask(serve)}
+    expected = {"lost connections": (["bug"], 4)}
+    for status in (429, 500, 503):  # retried, then answered
+        observed[status] = ask(serve_statuses, [status, 200])
+        expected[status] = (["bug"], 2)
+    observed["client error"] = ask(serve_statuses, [404, 200])  # not retried
+    expected["client error"] = (404, 1)
+    observed["gives up"] = ask(serve_statuses, [500] * 5)
+    expected["gives up"] = (500, 4)
+    assert observed == expected, observed
+    return {str(case): connections for case, (_, connections) in observed.items()}
