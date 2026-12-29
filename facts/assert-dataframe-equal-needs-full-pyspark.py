@@ -4,7 +4,7 @@ FACT = {
     "category": "run-and-connect",
     "text": """With the lightweight `pyspark-client` package, `pyspark.testing.assertDataFrameEqual`
         fails before comparing anything (it imports pandas-on-Spark and looks for a local Spark
-        installation). In tests against Sail, compare collected rows instead, for example
+        installation). The full `pyspark` 4.1 package needs pandas 2 for it, too. In tests against Sail, compare collected rows instead, for example
         `sorted(map(tuple, df.collect())) == expected`.""",
     "engines": ["sail"],
     "order": 3,

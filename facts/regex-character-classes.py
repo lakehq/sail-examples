@@ -20,7 +20,7 @@ MIXED = "a\nb　c_1 é\tz"  # newline, ideographic space, underscore, ASCII digi
 
 
 def check(spark, engine):
-    df = spark.createDataFrame([(SAMPLE, "a   b", MIXED)], "s string, spaces string, mixed string")
+    df = spark.createDataFrame([(SAMPLE, "a　 b", MIXED)], "s string, spaces string, mixed string")
     row = df.select(
         F.regexp_replace("s", r"\s", "_").alias("space"),
         F.regexp_extract("s", r"(\d+)", 1).alias("digits"),
@@ -54,7 +54,7 @@ def check(spark, engine):
         assert row.space == "a_b_c_x٣7_é_a", f"Sail \\s is no longer Unicode: {row.space!r}"
         assert row.digits == "٣7", f"Sail \\d is no longer Unicode: {row.digits!r}"
         assert row.word == "W　W W WWW WWW", f"Sail \\w is no longer Unicode: {row.word!r}"
-        assert row.u_flag == "a___b", f"Sail (?U) is no longer lazy: {row.u_flag!r}"
+        assert row.u_flag == "a__b", f"Sail (?U) is no longer lazy: {row.u_flag!r}"
         assert (row.split_parts, row.rlike_space) == (5, True), f"Sail split/rlike: {row}"
     else:
         assert row.space == "a　b_c_x٣7_é_a", f"Spark \\s matched non-ASCII: {row.space!r}"

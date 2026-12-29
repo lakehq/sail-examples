@@ -120,7 +120,7 @@ The same code runs on Apache Spark with the `delta-spark` package, its session e
 
 ## On Sail
 
-- To add a column with an append and `mergeSchema`, do it the way this example does: a table created with `CREATE TABLE ... (columns) USING delta`, then an append whose new column can be NULL (here `sum(tip_amount)`). If the new column cannot be NULL, for example a literal, older rows read 0 instead of NULL. `ALTER TABLE ... ADD COLUMNS` also works.
+- To add a column with an append and `mergeSchema`, do it the way this example does: a table created with `CREATE TABLE ... (columns) USING delta`, then an append whose new column can be NULL (here `sum(tip_amount)`). If the new column cannot be NULL, for example a literal, older rows read 0 instead of NULL, or the table can no longer be read when the column is a string. Running `ALTER TABLE ... ADD COLUMNS` before the append avoids this.
 - Sail does not support `RESTORE`. Read old versions with `versionAsOf`. `DESCRIBE HISTORY`, `OPTIMIZE` (without `ZORDER BY`) and `VACUUM` work.
 
 ## Data

@@ -41,7 +41,7 @@ def builtin_score(a, b, c):
 
 
 # Styles 2 to 4 are plain functions here and become UDFs inside run(): with PySpark 4, wrapping a
-# function as a UDF needs an active Spark session, which does not exist yet when a module is imported.
+# function with a return type such as "double" needs a session, and none exists at import time.
 
 
 # 2. Row UDF: Python is called once per row.

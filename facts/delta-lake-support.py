@@ -3,12 +3,14 @@ FACT = {
     "title": "Read and update Delta Lake tables directly",
     "category": "data-sources",
     "text": """Sail reads and writes Delta Lake with no extra package: `format("delta")` writes
-        (`partitionBy`, append, `replaceWhere`), `CREATE TABLE ... USING delta`, `UPDATE`, `DELETE`,
+        (`partitionBy`, append, `replaceWhere`), `CREATE TABLE ... USING delta LOCATION '...'` (a location is
+        needed with the default catalog), `UPDATE`, `DELETE`,
         `MERGE INTO`, time travel (`versionAsOf`, `VERSION AS OF`), `ALTER TABLE ... ADD COLUMNS`,
         `DESCRIBE HISTORY`, `OPTIMIZE` (without `ZORDER BY`) and `VACUUM`. A `mergeSchema` append adds a
-        column when the table's columns are nullable, as in a table created with
-        `CREATE TABLE t (...) USING delta`. Make the new column nullable too, as an aggregate is: after a
-        non-nullable one, such as a literal, older rows read 0 instead of NULL. `RESTORE` is not supported;
+        column when the table's columns are nullable, as in a table created with a column list.
+        Make the new column nullable too, as an aggregate is, or run `ALTER TABLE ... ADD COLUMNS` first:
+        after a non-nullable one, such as a literal, older rows read 0, false or 1970-01-01 instead of NULL,
+        and with a string the table can no longer be read. `RESTORE` is not supported;
         read the old version with `versionAsOf` instead. Apache Spark needs `delta-spark` with its
         session extension and catalog (per the Delta Lake docs).""",
     "engines": ["sail", "spark"],
@@ -52,11 +54,12 @@ def check(spark, engine):
     spark.sql("UPDATE delta_fact SET v = 'B' WHERE id = 2")
     spark.sql("DELETE FROM delta_fact WHERE id = 3")
     spark.sql(
-        "MERGE INTO delta_fact t USING (SELECT 4 AS id, 'd' AS v, 'm4' AS month) s "
+        "MERGE INTO delta_fact t USING (SELECT 4 AS id, 'd' AS v, 'm4' AS month "
+        "UNION ALL SELECT 9, 'y', 'm1') s "
         "ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"
     )
     current = sorted(tuple(r) for r in spark.table("delta_fact").select("id", "v", "month").collect())
-    assert current == [(2, "B", "m2"), (4, "d", "m4"), (9, "z", "m1")], f"table is {current}"
+    assert current == [(2, "B", "m2"), (4, "d", "m4"), (9, "y", "m1")], f"table is {current}"
     # Row counts after: create, append, replaceWhere, UPDATE, DELETE, MERGE.
     versions = [spark.read.format("delta").option("versionAsOf", v).load(path).count() for v in range(6)]
     assert versions == [2, 3, 3, 3, 2, 3], f"versions {versions}"
@@ -89,6 +92,28 @@ def check(spark, engine):
     literal.write.format("delta").mode("append").option("mergeSchema", "true").save(declared)
     older = {r.n for r in spark.read.format("delta").load(declared).where("k < 3").collect()}
     assert older == ({0} if engine == "sail" else {None}), f"older rows of a literal column: {older}"
+    # A string literal leaves a table that cannot be read on Sail; ADD COLUMNS first avoids it.
+    text = {}
+    for name, first in (("literal", None), ("added", "ALTER TABLE delta_added ADD COLUMNS (s STRING)")):
+        text_path = str(Path(tempfile.mkdtemp()) / name)
+        spark.sql(f"CREATE TABLE delta_{name} (k INT) USING delta LOCATION '{text_path}'")
+        spark.sql("SELECT 1 AS k").write.format("delta").mode("append").save(text_path)
+        if first:
+            spark.sql(first)
+        new = spark.sql("SELECT 2 AS k, 'x' AS s").write.format("delta").mode("append")
+        new.option("mergeSchema", "true").save(text_path)
+        try:
+            text[name] = [r.s for r in spark.read.format("delta").load(text_path).orderBy("k").collect()]
+        except Exception as error:  # noqa: BLE001
+            assert "expected Utf8 but found Null" in str(error), f"failed for another reason: {error}"
+            text[name] = "unreadable"
+    unread = "unreadable" if engine == "sail" else [None, "x"]
+    assert text == {"literal": unread, "added": [None, "x"]}, f"string columns on {engine}: {text}"
+    bare = error_for(spark, "CREATE TABLE delta_no_location (k INT) USING delta")
+    if engine == "sail":
+        assert bare and "location must be an absolute path" in bare, f"without LOCATION: {bare}"
+    else:
+        assert bare is None, f"Spark needed a LOCATION: {bare}"
     # A table saved from a DataFrame with a non-nullable column does not accept a new one on Sail.
     strict = str(Path(tempfile.mkdtemp()) / "s")
     spark.range(1).write.format("delta").save(strict)
@@ -109,7 +134,8 @@ def check(spark, engine):
     spark.sql(f"VACUUM delta.`{long_path}` RETAIN 168 HOURS").collect()
     operations = {r.operation for r in spark.sql(f"DESCRIBE HISTORY delta.`{long_path}`").collect()}
     assert {"OPTIMIZE", "VACUUM END"} <= operations, f"history lists {sorted(operations)}"
-    assert spark.read.format("delta").load(long_path).count() == 12, "OPTIMIZE changed the rows"
+    compacted = sorted(r.id for r in spark.read.format("delta").load(long_path).collect())
+    assert compacted == list(range(12)), f"OPTIMIZE changed the rows: {compacted}"
     zorder = error_for(spark, f"OPTIMIZE delta.`{long_path}` ZORDER BY (id)")
     if engine == "sail":
         assert zorder and "ZORDER are not implemented" in zorder, f"ZORDER BY on Sail: {zorder}"

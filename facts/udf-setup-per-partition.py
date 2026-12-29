@@ -5,7 +5,7 @@ FACT = {
     "core": True,
     "text": """To load a model or client once per partition, put the setup before the loop in
         `mapInArrow`, `mapInPandas` or an iterator `pandas_udf`. In an iterator `arrow_udf`, code before the
-        loop runs once per batch instead.""",
+        loop runs once per batch on Sail instead.""",
     "engines": ["sail"],
     "order": 2,
 }

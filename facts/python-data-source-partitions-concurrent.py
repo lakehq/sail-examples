@@ -82,6 +82,7 @@ def check(spark, engine):
     finally:
         service.server.shutdown()
         service.server.server_close()
-    assert len(rows) == PARTITIONS, f"expected {PARTITIONS} rows, got {len(rows)}"
+    parts = sorted(r.part for r in rows)
+    assert parts == list(range(PARTITIONS)), f"expected each partition once, got {parts}"
     assert service.peak > 1, f"partitions were read one at a time (peak {service.peak})"
     return {"partitions": PARTITIONS, "peak_concurrent_reads": service.peak}

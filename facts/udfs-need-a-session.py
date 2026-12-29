@@ -5,7 +5,8 @@ FACT = {
     "text": """Create UDFs after the Spark session exists. With PySpark 4 clients, `@udf`,
         `@pandas_udf` and `@arrow_udf` with a return type written as a string, such as `@udf("double")`, fail
         at import time, before any session, with `NO_ACTIVE_OR_DEFAULT_SESSION` (or
-        `SESSION_OR_CONTEXT_NOT_EXISTS`). A type object such as `DoubleType()` avoids the error. Or keep plain functions at
+        `SESSION_OR_CONTEXT_NOT_EXISTS`). A type object such as `DoubleType()` avoids the error with `pyspark-client`. The safest form works
+        with any client: keep plain functions at
         module level and wrap them, for example `F.udf(fn, "double")`, once the session is up.""",
     "engines": ["sail", "spark"],
     "order": 3,
