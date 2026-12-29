@@ -109,11 +109,9 @@ def check(spark, engine):
             text[name] = "unreadable"
     unread = "unreadable" if engine == "sail" else [None, "x"]
     assert text == {"literal": unread, "added": [None, "x"]}, f"string columns on {engine}: {text}"
-    bare = error_for(spark, "CREATE TABLE delta_no_location (k INT) USING delta")
-    if engine == "sail":
+    if engine == "sail":  # Spark would create the table, in a warehouse folder that outlives this check
+        bare = error_for(spark, "CREATE TABLE delta_no_location (k INT) USING delta")
         assert bare and "location must be an absolute path" in bare, f"without LOCATION: {bare}"
-    else:
-        assert bare is None, f"Spark needed a LOCATION: {bare}"
     # A table saved from a DataFrame with a non-nullable column does not accept a new one on Sail.
     strict = str(Path(tempfile.mkdtemp()) / "s")
     spark.range(1).write.format("delta").save(strict)
