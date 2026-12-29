@@ -1,7 +1,7 @@
 ---
 title: Route support tickets with a model in SQL (Jev)
 id: jev-sql-routing
-facts: [jev-functions, jev-one-request-per-row, cache-does-not-keep-results]
+facts: [jev-functions, escape-quotes-in-sql, jev-one-request-per-row, cache-does-not-keep-results]
 summary: Classify support tickets with a model called from SQL.
 description: Use when you want to classify table rows with a model from plain SQL on Sail, using the built-in Jev functions, and call the model once per distinct value.
 tier: ai
@@ -37,7 +37,7 @@ To call the real service, set `JEV_LIVE=1` and `TYPESAFE_API_KEY` in the environ
 
 ## Example output
 
-Current output · Sail 0.8.0.
+Current output · Sail 0.8.0 (revision 2).
 
 ```text
 +-------+-------+

@@ -184,7 +184,7 @@ def initialize(spark, root):
     for label, schema in (("orders", STATE_SCHEMA), ("daily", REPORT_SCHEMA)):
         path = root / label
         name = "repair_" + digest(str(path))[:20]
-        location = str(path).replace("'", "''")
+        location = str(path).replace("\\", "\\\\").replace("'", "\\'")
         spark.sql(f"CREATE TABLE IF NOT EXISTS {name} ({schema}) USING delta LOCATION '{location}'")
         names[label] = name
     if not identity["initialized"]:

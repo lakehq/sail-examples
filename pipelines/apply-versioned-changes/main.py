@@ -83,7 +83,7 @@ def state_lock(path: Path):
 
 def state_table(spark: SparkSession, path: Path) -> str:
     name = "versioned_state_" + hashlib.sha256(str(path).encode()).hexdigest()[:16]
-    location = str(path).replace("'", "''")
+    location = str(path).replace("\\", "\\\\").replace("'", "\\'")
     spark.sql(f"CREATE TABLE IF NOT EXISTS {name} ({STATE_SCHEMA}) USING delta LOCATION '{location}'")
     return name
 

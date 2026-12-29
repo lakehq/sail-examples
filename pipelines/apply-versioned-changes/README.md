@@ -41,7 +41,7 @@ temporary and is removed when the process exits.
 
 ## Example output
 
-Current output · Sail 0.8.0.
+Current output · Sail 0.8.0 (revision 2).
 
 ```text
 +---------+--------------+-------+--------+
