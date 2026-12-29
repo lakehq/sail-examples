@@ -182,7 +182,8 @@ def load_documents(path):
     if path.stat().st_size > MAX_DOCUMENTS * MAX_TEXT_BYTES:
         raise SnapshotValidationError([{"reason": "source_file_too_large"}])
     rows = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    # Split only at newlines: splitlines() also splits at U+2028, U+2029 and U+0085, which JSON strings allow.
+    for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip():
             continue
 

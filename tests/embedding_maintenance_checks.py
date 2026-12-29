@@ -217,6 +217,15 @@ def input_contracts(spark, module, root):
             assert (state / "CURRENT.json").read_bytes() == pointer
         source.write_text(json.dumps(valid[0]) + "\n")
         assert module.load_documents(source) == valid
+        # These characters are legal inside a JSON string, so they do not end a line.
+        separators = [
+            {"doc_id": f"separator-{ord(mark):x}", "text": f"one{mark}two"}
+            for mark in ("\u0085", "\u2028", "\u2029")
+        ]
+        for ending in ("\n", "\r\n"):
+            payload = ending.join(json.dumps(row, ensure_ascii=False) for row in separators) + ending
+            source.write_bytes(payload.encode())
+            assert module.load_documents(source) == sorted(separators, key=lambda row: row["doc_id"])
         loader_invalid = [
             ('{"doc_id":"stable","text":"first","text":"second"}\n', "duplicate_json_member"),
             ('{"doc_id":"first","doc_id":"stable","text":"value"}\n', "duplicate_json_member"),
