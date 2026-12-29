@@ -23,11 +23,31 @@ def example():
     return module
 
 
+def read_request(client):
+    """Read the headers and the whole body: closing with unread bytes would reset the connection."""
+    request = b""
+    while b"\r\n\r\n" not in request:
+        chunk = client.recv(65536)
+        assert chunk, "the client closed before sending its headers"
+        request += chunk
+    head, _, body = request.partition(b"\r\n\r\n")
+    length = next(
+        int(line.split(b":")[1])
+        for line in head.split(b"\r\n")
+        if line.lower().startswith(b"content-length:")
+    )
+    while len(body) < length:
+        chunk = client.recv(65536)
+        assert chunk, "the client closed before sending its body"
+        body += chunk
+    return head + b"\r\n\r\n" + body
+
+
 def serve(listener, connections):
     reply = json.dumps({"label": "bug"}).encode()
     while True:
         client, _ = listener.accept()
-        connections.append(client.recv(65536))
+        connections.append(read_request(client))
         if len(connections) == 1:  # reset: the client sees ConnectionResetError
             client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
         elif len(connections) > 2:  # the second closes without a reply, the third part way through one
@@ -40,7 +60,7 @@ def serve_statuses(listener, statuses, connections):
     """Answer each request with the next status; 200 carries a label."""
     for status in statuses:
         client, _ = listener.accept()
-        connections.append(client.recv(65536))
+        connections.append(read_request(client))
         body = json.dumps({"label": "bug"}).encode() if status == 200 else b"{}"
         head = f"HTTP/1.1 {status} x\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n"
         client.sendall(head.encode() + body)

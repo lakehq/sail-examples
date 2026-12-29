@@ -63,6 +63,40 @@
           }
         }
       ]
+    },
+    {
+      "output": "....                                                                     [100%]\n4 passed in 1.01s\n",
+      "runs": [
+        {
+          "sail": "0.8.0",
+          "python": "3.14.7",
+          "captured_at": "2026-12-29T02:21:34.160684+00:00",
+          "script_sha256": "71df0a6e32477570a0622bb530c59b8a91802e1b36431b71e1ec42bd40a86184",
+          "packages": {
+            "PyYAML": "6.0.5",
+            "Pygments": "2.21.1",
+            "googleapis-common-protos": "1.76.0",
+            "grpcio": "1.86.1",
+            "grpcio-status": "1.86.1",
+            "iniconfig": "2.3.1",
+            "numpy": "2.6.0",
+            "packaging": "26.4",
+            "pandas": "3.0.6",
+            "pluggy": "1.7.0",
+            "protobuf": "7.37.1",
+            "pyarrow": "26.0.0",
+            "pysail": "0.8.0",
+            "pyspark-client": "4.1.3",
+            "pytest": "9.1.1",
+            "python-dateutil": "4.0.0",
+            "typing_extensions": "4.16.0",
+            "tzdata": "2026.6",
+            "zstandard": "0.26.0"
+          },
+          "revision": 2,
+          "revision_reason": "Use a sample amount that needs rounding; the output is unchanged."
+        }
+      ]
     }
   ]
 }

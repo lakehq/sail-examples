@@ -191,6 +191,7 @@ def rejects_check(spark):
         missing = row(lpep_pickup_datetime=None)
         wrong_month = row(lpep_pickup_datetime=dt.datetime(2024, 2, 2, 10), fare_amount=-5.0)
         unknown = row(PULocationID=999)
+        unknown_dropoff = row(DOLocationID=999)
         write_input(
             1,
             [
@@ -200,6 +201,7 @@ def rejects_check(spark):
                 missing,
                 wrong_month,
                 unknown,
+                unknown_dropoff,
             ],
         )
         module.download = lambda name, *args: files[name]
@@ -210,14 +212,14 @@ def rejects_check(spark):
             rejected.columns
         )
         rejected_rows = [r.asDict(recursive=True) for r in rejected.collect()]
-        assert valid.count() == 1 and len(rejected_rows) == 4
+        assert valid.count() == 1 and len(rejected_rows) == 5
         assert payloads([r["source_record"] for r in rejected_rows]) == payloads(
-            [missing, missing, wrong_month, unknown]
+            [missing, missing, wrong_month, unknown, unknown_dropoff]
         )
         assert Counter(r["reject_reason"] for r in rejected_rows) == {
             "missing time, distance or amount": 2,
             "pickup outside the file's month": 1,
-            "unknown pickup or dropoff zone": 1,
+            "unknown pickup or dropoff zone": 2,
         }
         assert all(r["source_file"] == "trips/green_tripdata_2024-01.parquet" for r in rejected_rows)
         assert all(r["source_sha256"] == module.MONTHS[1] for r in rejected_rows)
@@ -251,9 +253,9 @@ def rejects_check(spark):
         else:
             raise AssertionError("duplicate zone IDs must fail before multiplying source records")
     return {
-        "raw_rows": 6,
+        "raw_rows": 7,
         "clean_rows": 1,
-        "rejected_occurrences": 4,
+        "rejected_occurrences": 5,
         "duplicates_removed": 1,
         "empty_reject_rerun": True,
         "duplicate_lookup_rejected": True,
