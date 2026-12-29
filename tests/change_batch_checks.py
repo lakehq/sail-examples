@@ -18,6 +18,8 @@ def load_example():
 
 
 def check(spark, engine):
+    from pyspark.sql import functions as F
+
     module = load_example()
     phase = os.environ.get("CHANGE_CHECK_PHASE", "controls")
 
@@ -70,6 +72,40 @@ def check(spark, engine):
         assert state(path) == [("a", 1, "active", "kept")]
         assert apply(path, []).count() == 0
         assert state(path) == [("a", 1, "active", "kept")]
+
+        # Each field's JSON type is checked: Sail's reader converts 1.9, "7" and 1e2 to integers.
+        batch_file = root / "typed.jsonl"
+        typed = dict(zip(module.INPUT_COLUMNS, ("typed", "t", 1, "upsert", "A")))
+        invalid = [
+            *[("source_version", value) for value in ("1.9", "1.0", '"7"', "1e2", "true", str(2**63))],
+            *[(field, "17") for field in module.INPUT_COLUMNS if field != "source_version"],
+        ]
+        for field, value in invalid:
+            members = {name: json.dumps(item) for name, item in typed.items()} | {field: value}
+            batch_file.write_text("{" + ", ".join(f'"{key}": {item}' for key, item in members.items()) + "}")
+            try:
+                module.read_changes(spark, batch_file)
+            except ValueError as error:
+                assert f"line 1: {field} must be" in str(error), error
+            else:
+                raise AssertionError(f"{field} accepted {value}")
+        for payload in ['{"change_id":}', "[]"]:
+            batch_file.write_text(payload)
+            try:
+                module.read_changes(spark, batch_file)
+            except ValueError as error:
+                assert "line 1: expected one JSON object" in str(error), error
+            else:
+                raise AssertionError(f"accepted {payload}")
+        extremes = [
+            {**typed, "source_version": 2**63 - 1, "value": "one\u2028value"},
+            {**typed, "source_version": -(2**63), "value": None},
+        ]
+        batch_file.write_text(
+            "\n" + "".join(json.dumps(row, ensure_ascii=False) + "\r\n" for row in extremes), newline=""
+        )
+        read = module.read_changes(spark, batch_file).orderBy(F.desc("source_version")).collect()
+        assert [row.asDict() for row in read] == extremes
 
         variants = [("up", "x", 7, "upsert", "value"), ("del", "x", 7, "delete", None)]
         # Same events in one batch and in either delivery order converge to quarantine.

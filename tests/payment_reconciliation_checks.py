@@ -102,8 +102,11 @@ def adversarial(module):
         return value | changes
 
     orders = [row("ok", 1500), row("conflicted", 10), row("conflicted", 11), row("zero", 0)]
+    orders += [row("returned", 400), row("extra", 100)]
     captures = [
         row("c-ok", 1500, "ok"),
+        row("c-returned", 400, "returned"),
+        row("c-extra", 150, "extra"),
         row("c-parent", 10, "conflicted"),
         row("c-conflict", 10, "ok"),
         row("c-conflict", 10, "absent"),
@@ -127,11 +130,24 @@ def adversarial(module):
     refunds = [
         row("r-ok", 200, "c-ok"),
         row("r-again", 300, "c-ok"),
+        row("r-returned", 400, "c-returned"),
         row("r-parent", 2, "c-parent"),
         row("r-conflict", 3, "c-conflict"),
         row("r-early", 5, "c-ok", posted_at=posted - dt.timedelta(microseconds=1)),
     ]
     return orders, captures, refunds
+
+
+def literal_adversarial(result):
+    """The amounts and status of every order that survives the adversarial inputs."""
+    assert [
+        (r["order_id"], r["captured_minor"], r["refunded_minor"], r["net_minor"], r["status"])
+        for r in result["orders"]
+    ] == [
+        ("extra", 150, 0, 150, "over_captured"),
+        ("ok", 1507, 500, 1007, "partially_refunded"),
+        ("returned", 400, 400, 0, "fully_refunded"),
+    ], result["orders"]
 
 
 def contract_check(spark):
@@ -157,14 +173,10 @@ def invalid_check(spark):
     module = example()
     snapshots = adversarial(module)
     actual = compare(module, spark, snapshots)
-    assert len(actual["orders"]) == 1, "conflicting/invalid orders entered the parent dimension"
-    order = actual["orders"][0]
-    assert (
-        order["captured_minor"],
-        order["refunded_minor"],
-        order["capture_count"],
-        order["refund_count"],
-    ) == (1507, 500, 2, 2), order
+    # Conflicting and invalid orders must not enter the parent dimension.
+    literal_adversarial(actual)
+    order = next(r for r in actual["orders"] if r["order_id"] == "ok")
+    assert (order["capture_count"], order["refund_count"]) == (2, 2), order
     assert Counter(r["reason"] for r in actual["exceptions"]) == {
         "conflicting_id": 4,
         "invalid_amount": 4,

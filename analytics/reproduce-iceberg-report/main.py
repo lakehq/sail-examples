@@ -461,7 +461,7 @@ def change(spark, state):
         # Fresh processes register only the already existing fixture tables.
         names = {name: f"change_{name}_{uuid.uuid4().hex}" for name in SCHEMAS}
         for name in SCHEMAS:
-            path = str(state / name).replace("'", "''")
+            path = str(state / name).replace("\\", "\\\\").replace("'", "\\'")
             spark.sql(f"CREATE TABLE {names[name]} USING iceberg LOCATION '{path}'")
         before = {name: describe_table(state / name) for name in SCHEMAS}
         steps = []

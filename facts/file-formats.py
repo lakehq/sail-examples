@@ -35,25 +35,25 @@ def check(spark, engine):
     for fmt in ("parquet", "csv", "json", "avro", "delta"):
         path = str(work / fmt)
         df.write.format(fmt).option("header", "true").save(path)
-        got = spark.read.format(fmt).option("header", "true").load(path).count()
-        assert got == 5, f"{fmt}: wrote 5 rows, read {got}"
-    avro = sorted(tuple(r) for r in spark.read.format("avro").load(str(work / "avro")).collect())
-    assert avro == [(i, str(i)) for i in range(5)], f"Avro round trip gave {avro}"
+        got = spark.read.format(fmt).option("header", "true").load(path).select("id", "s").collect()
+        rows = sorted((int(r.id), r.s) for r in got)
+        assert rows == [(i, str(i)) for i in range(5)], f"{fmt} round trip gave {rows}"
     df.select("s").write.text(str(work / "text"))
-    assert spark.read.text(str(work / "text")).count() == 5, "text round trip failed"
+    text = sorted(r.value for r in spark.read.text(str(work / "text")).collect())
+    assert text == ["0", "1", "2", "3", "4"], f"text round trip gave {text}"
 
     (work / "avro-in").mkdir()
     schema = {"type": "record", "name": "r", "fields": [{"name": "id", "type": "long"}]}
     with open(work / "avro-in" / "part.avro", "wb") as f:
         fastavro.writer(f, schema, [{"id": 1}, {"id": 2}, {"id": 3}])
-    avro_rows = spark.read.format("avro").load(str(work / "avro-in")).count()
-    assert avro_rows == 3, f"Avro read returned {avro_rows} rows, expected 3"
+    avro_ids = sorted(r.id for r in spark.read.format("avro").load(str(work / "avro-in")).collect())
+    assert avro_ids == [1, 2, 3], f"Avro read gave {avro_ids}"
 
-    (work / "orc-in").mkdir()
-    orc.write_table(pa.table({"id": [1, 2]}), str(work / "orc-in" / "part.orc"))
+    (work / "columnar-in").mkdir()
+    orc.write_table(pa.table({"id": [1, 2]}), str(work / "columnar-in" / "part.bin"))
     failures = {
-        "orc read": attempt(lambda: spark.read.orc(str(work / "orc-in")).collect()),
-        "orc write": attempt(lambda: df.write.orc(str(work / "orc-out"))),
+        "orc read": attempt(lambda: spark.read.orc(str(work / "columnar-in")).collect()),
+        "orc write": attempt(lambda: df.write.orc(str(work / "columnar-out"))),
         "image read": attempt(lambda: spark.read.format("image").load(str(work / "parquet")).collect()),
     }
     now_working = [name for name, error in failures.items() if error is None]
@@ -64,6 +64,6 @@ def check(spark, engine):
     assert not wrong, f"failed for other reasons: {wrong}"
     return {
         "round_trip": ["parquet", "csv", "json", "avro", "delta", "text"],
-        "avro_read_rows": avro_rows,
+        "avro_read_rows": len(avro_ids),
         "unavailable": failures,
     }

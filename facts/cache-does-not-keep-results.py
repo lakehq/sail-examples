@@ -15,7 +15,8 @@ from pathlib import Path
 from pyspark.sql import functions as F
 
 
-def udf_calls(spark, keep, rows: int) -> int:
+def udf_calls(spark, keep, rows: int) -> list[int]:
+    """UDF calls made by a first and a second action on the kept DataFrame."""
     log = Path(tempfile.mkdtemp()) / "calls.log"
     log_path = str(log)
 
@@ -26,9 +27,11 @@ def udf_calls(spark, keep, rows: int) -> int:
         return x
 
     df = keep(spark.range(rows).select(counted("id").alias("v")))
-    df.collect()
-    df.collect()
-    return len(log.read_text().splitlines())
+    totals = []
+    for _ in range(2):
+        df.collect()
+        totals.append(len(log.read_text().splitlines()))
+    return [totals[0], totals[1] - totals[0]]
 
 
 def check(spark, engine):
@@ -37,7 +40,7 @@ def check(spark, engine):
         "cache": udf_calls(spark, lambda df: df.cache(), rows),
         "persist": udf_calls(spark, lambda df: df.persist(), rows),
     }
-    expected = 2 * rows if engine == "sail" else rows
+    expected = [rows, rows if engine == "sail" else 0]
     assert calls == {"cache": expected, "persist": expected}, (
         f"expected {expected} UDF calls each, got {calls}"
     )

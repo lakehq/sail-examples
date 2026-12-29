@@ -266,7 +266,7 @@ def test_actual_snapshot_reads_fail_closed_and_recover_after_restoration(tmp_pat
 
 def test_retained_state_cli_reopens_in_separate_invocations(tmp_path):
     script = ROOT / "analytics/reproduce-iceberg-report/main.py"
-    state = tmp_path / "cli-state"
+    state = tmp_path / "reader's-state"
     for phase in ["prepare", "change", "replay"]:
         proc = subprocess.run(
             script_command(script, "--state", str(state), "--phase", phase),

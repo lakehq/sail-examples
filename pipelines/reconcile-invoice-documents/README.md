@@ -113,7 +113,7 @@ covering several POs are outside this example.
 1. A manifest carries paths and SHA-256 digests rather than PDF binary columns.
    Each document is limited to 5 MB and exactly one page. The whole multi-page
    document is rejected. Page dimensions are checked before rendering, with a
-   fixed scale of 1.5 and a maximum of 2 million rendered pixels.
+   fixed scale of 1.75 and a maximum of 2 million rendered pixels.
 2. `mapInArrow` creates one OCR engine per partition and emits one bounded output
    batch per input document. Every input ID remains a row, including blank,
    corrupt, oversized and unsupported documents. Model setup failures fail the

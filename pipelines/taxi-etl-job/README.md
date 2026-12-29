@@ -1,7 +1,7 @@
 ---
 title: Build a batch ETL job with data quality checks
 id: taxi-etl-job
-facts: [schema-inference]
+facts: [schema-inference, missing-paths-read-as-empty]
 summary: Build reporting tables from raw taxi files with data quality checks.
 description: Use when you build a batch pipeline that turns raw files into clean, partitioned Parquet and reporting tables, preserves original rejected records with their source provenance, removes clean duplicates, and replaces one month's outputs on a completed re-run.
 tier: pipelines

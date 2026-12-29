@@ -84,6 +84,13 @@ def test_duplicate_groups_are_transitive_and_never_cross_splits(example, tmp_pat
     assert len({r["request_id"] for r in selected}) == 3
 
 
+def test_a_row_that_matches_two_groups_merges_them(example, tmp_path):
+    rows = [row("first", sample=1), row("second", sample=2), row("first", sample=2)]
+    selected = example.prepare_requests(rows, tmp_path)
+    assert len(selected) == 3
+    assert len({r["duplicate_group"] for r in selected}) == 1
+
+
 def test_decode_errors_keep_their_request_and_status(example, tmp_path):
     rows = [
         row("normal", sample=1),
@@ -98,13 +105,10 @@ def test_decode_errors_keep_their_request_and_status(example, tmp_path):
 def test_selection_is_a_prefix_instead_of_skipping_over_longer_audio(example, tmp_path):
     rows = [row(f"request {i}", seconds=3 if i % 2 else 1, sample=i) for i in range(8)]
     complete = example.prepare_requests(rows, tmp_path / "all", max_clips=8, max_seconds=100)
-    bounded = example.prepare_requests(rows, tmp_path / "bounded", max_clips=8, max_seconds=4)
-    expected, seconds = [], 0
-    for item in complete:
-        if seconds + item["seconds"] > 4:
-            break
-        expected.append(item["request_id"])
-        seconds += item["seconds"]
+    bounded = example.prepare_requests(rows, tmp_path / "bounded", max_clips=8, max_seconds=5)
+    # The third clip does not fit in the last second, although the fourth would.
+    assert [item["seconds"] for item in complete[:4]] == [1, 3, 3, 1]
+    expected = [item["request_id"] for item in complete[:2]]
     assert [item["request_id"] for item in bounded] == expected
 
 

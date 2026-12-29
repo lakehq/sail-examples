@@ -14,6 +14,7 @@ import atexit
 import contextlib
 import fcntl
 import hashlib
+import json
 import shutil
 import tempfile
 import uuid
@@ -81,9 +82,33 @@ def state_lock(path: Path):
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
+def read_changes(spark: SparkSession, path: Path) -> DataFrame:
+    """Read one JSON Lines batch after checking each field against INPUT_SCHEMA."""
+    path = Path(path).resolve()
+    # Sail's reader converts 1.9, "7" and 1e2 to integers, even in FAILFAST mode.
+    with path.open(encoding="utf-8") as lines:
+        for number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                values = {field: row.get(field) for field in INPUT_COLUMNS}
+            except (AttributeError, ValueError) as error:
+                raise ValueError(f"line {number}: expected one JSON object") from error
+            for field, value in values.items():
+                if value is None:
+                    continue
+                if field == "source_version":
+                    if type(value) is not int or not -(2**63) <= value < 2**63:
+                        raise ValueError(f"line {number}: {field} must be a 64-bit integer or null")
+                elif not isinstance(value, str):
+                    raise ValueError(f"line {number}: {field} must be a string or null")
+    return spark.read.schema(INPUT_SCHEMA).option("mode", "FAILFAST").json(str(path))
+
+
 def state_table(spark: SparkSession, path: Path) -> str:
     name = "versioned_state_" + hashlib.sha256(str(path).encode()).hexdigest()[:16]
-    location = str(path).replace("'", "''")
+    location = str(path).replace("\\", "\\\\").replace("'", "\\'")
     spark.sql(f"CREATE TABLE IF NOT EXISTS {name} ({STATE_SCHEMA}) USING delta LOCATION '{location}'")
     return name
 
@@ -350,9 +375,7 @@ if __name__ == "__main__":
     spark = SparkSession.builder.remote(f"sc://localhost:{port}").getOrCreate()
     try:
         if args.changes:
-            changes = (
-                spark.read.schema(INPUT_SCHEMA).option("mode", "FAILFAST").json(str(args.changes.resolve()))
-            )
+            changes = read_changes(spark, args.changes)
             diagnostics = apply_batch(spark, args.state_dir, changes, args.changes.name)
             root = args.outcomes_dir or args.state_dir.with_name(args.state_dir.name + "-outcomes")
             output = root.resolve() / uuid.uuid4().hex

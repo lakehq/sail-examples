@@ -204,7 +204,7 @@ def test_native_daily_repairs_match_full_rebuild(engine, tmp_path):
 
 @pytest.mark.parametrize("engine", ["sail", "spark"])
 def test_fresh_process_recovers_old_report_keys_after_source_commit(engine, tmp_path):
-    shared = {"DAILY_REPORT_STATE": str(tmp_path / "state")}
+    shared = {"DAILY_REPORT_STATE": str(tmp_path / "reader's-state")}
     for phase, expected in (("interrupt", "failed"), ("recover", "ok")):
         meta = run(
             engine,

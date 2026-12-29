@@ -47,13 +47,13 @@ def check(spark, engine):
     path = Path(tempfile.mkdtemp()) / "fsl.parquet"
     pq.write_table(pa.table({"e": pa.array([[1.0, 0.0]], pa.list_(pa.float32(), 2))}), path)
     spark.read.parquet(str(path)).createOrReplaceTempView("fsl")
-    double_rejected = rejected(spark, f"SELECT vector_cosine_similarity({D.format(1, 0)}, {D.format(1, 0)})")
+    names = ("vector_cosine_similarity", "vector_inner_product", "vector_l2_distance")
+    double_rejected = all(
+        rejected(spark, f"SELECT {name}({D.format(1, 0)}, {D.format(1, 0)})") for name in names
+    )
     assert double_rejected, f"ARRAY<DOUBLE> handling changed on {engine}; update this fact"
     # No cast, and the values are compared, so any failure here fails the check.
-    fixed_size = {
-        name: scalar(spark, f"SELECT {name}(e, e) FROM fsl")
-        for name in ("vector_cosine_similarity", "vector_inner_product", "vector_l2_distance")
-    }
+    fixed_size = {name: scalar(spark, f"SELECT {name}(e, e) FROM fsl") for name in names}
     expected = {"vector_cosine_similarity": 1.0, "vector_inner_product": 1.0, "vector_l2_distance": 0.0}
     assert fixed_size == expected, fixed_size
     return {"double_rejected": double_rejected, "fixed_size_list": fixed_size}

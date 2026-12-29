@@ -280,6 +280,16 @@ def check(spark, engine):
             )
         ).first()
         assert incomplete.recall_at_k is None
+        # Four relevant documents: the ideal ranking also stops at k.
+        many = [{"rank": rank, "grade": grade} for rank, grade in enumerate([1, 2, 1, 2], 1)]
+        scored = module.evaluate(
+            spark.createDataFrame(
+                [("ranker", "q", "test", f"d{r['rank']}", r["rank"], r["grade"]) for r in many],
+                "method string, query_id string, split string, document_id string, rank int, grade long",
+            ),
+            3,
+        ).first()
+        assert math.isclose(scored.ndcg_at_k, metric_reference(many, 3)["ndcg_at_k"], rel_tol=1e-9), scored
         # Invalid newest payloads cannot resurrect an older text or judgment.
         for name, identity, payload in [
             ("documents", "document_id", {"text": "\t \n"}),

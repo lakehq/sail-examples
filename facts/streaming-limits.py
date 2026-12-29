@@ -21,12 +21,12 @@ def attempt(start) -> str | None:
 def check(spark, engine):
     stream = spark.readStream.format("rate").option("rowsPerSecond", 1).load()
     foreach = attempt(lambda: stream.writeStream.foreachBatch(lambda df, epoch: None).start())
-    memory = attempt(lambda: stream.writeStream.format("memory").queryName("fact_memory_sink").start())
+    memory = attempt(lambda: stream.writeStream.format("memory").queryName("fact_sink").start())
     if engine == "spark":
         assert foreach is None and memory is None, f"failed on Spark: {foreach or memory}"
         return {"spark": "both started"}
     assert foreach is not None, "foreachBatch now works on Sail; update this fact"
-    assert "Python UDF output type" in foreach or "foreach" in foreach.lower(), f"other failure: {foreach}"
+    assert "Python UDF output type" in foreach, f"other failure: {foreach}"
     assert memory is not None, "the memory sink now works on Sail; update this fact"
     assert "memory" in memory.lower(), f"other failure: {memory}"
     return {"foreachBatch": foreach[:120], "memory_sink": memory[:120]}

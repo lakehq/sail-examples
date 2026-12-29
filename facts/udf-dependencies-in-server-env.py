@@ -3,8 +3,8 @@ FACT = {
     "title": "Install Python dependencies on the server",
     "category": "python-udfs",
     "core": True,
-    "text": """`spark.addArtifacts()` is not supported, so Python files and packages cannot be shipped
-        from the client at run time. Install every library your UDFs import into the Python environment the
+    "text": """`spark.addArtifacts()` is not supported, so it cannot send Python files or packages from the
+        client. Install every library your UDFs import into the Python environment the
         Sail server runs in.""",
     "engines": ["sail"],
     "order": 5,

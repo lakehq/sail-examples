@@ -1,7 +1,7 @@
 ---
 title: Query Parquet and CSV files with SQL
 id: query-files-with-sql
-facts: [query-files-directly, schema-inference]
+facts: [query-files-directly, schema-inference, missing-paths-read-as-empty]
 summary: Find the busiest taxi pickup zones with SQL on real files.
 featured: 1
 preview: preview.svg

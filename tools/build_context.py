@@ -134,7 +134,7 @@ def render_llms_txt(facts, examples) -> str:
         "",
         "> Runnable examples of Spark SQL and DataFrame code on Sail, an engine that runs Spark code over",
         "> Spark Connect. Every example that uses only Spark APIs is checked to return the same result on",
-        "> Apache Spark and on Sail, except the Iceberg example, which is checked against an independent",
+        "> Apache Spark and on Sail, except the Iceberg examples, which are checked against an independent",
         "> reference.",
         "",
         f"Things to remember when using Sail (checked against {checked_against()}):",

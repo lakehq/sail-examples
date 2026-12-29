@@ -97,7 +97,7 @@ def test_revisions_show_only_current_readme_output_and_preserve_website_history(
     }
     record_output(example.with_name("outputs.json"), revised, revision_reason="Reviewed corrected output")
     body = readme_with_outputs(example)
-    assert "Current output · Sail 0.7.3 (revision 2)" in body
+    assert "Current output · Sail 0.7.3.\n" in body
     assert "```text\nbefore\n```" not in body
     _, sections = output_presentation(example)
     assert sections[1]["title"] == "Earlier output · Sail 0.7.3 (revision 1)"

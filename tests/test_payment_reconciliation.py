@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from harness import run
-from payment_reconciliation_checks import adversarial, example, literal_default
+from payment_reconciliation_checks import adversarial, example, literal_adversarial, literal_default
 
 pytestmark = pytest.mark.examples("reconcile-orders-payments")
 
@@ -18,9 +18,7 @@ def test_python_ledger_literal_totals():
 def test_python_ledger_quarantines_conflicting_parent_ids():
     module = example()
     result = module.reference_rows(*adversarial(module))
-    assert len(result["orders"]) == 1
-    order = result["orders"][0]
-    assert (order["captured_minor"], order["refunded_minor"], order["net_minor"]) == (1507, 500, 1007)
+    literal_adversarial(result)
     assert Counter(r["reason"] for r in result["exceptions"])["conflicting_id"] == 4
 
 

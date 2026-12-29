@@ -46,6 +46,26 @@ def test_change_batch_fresh_session_replay(engine, tmp_path):
             assert "simulated acknowledgement loss" in meta.get("message", "")
 
 
+@pytest.mark.parametrize("version", ["1.9", '"7"', "1e2"])
+def test_change_cli_rejects_a_noninteger_version(version, tmp_path):
+    source = tmp_path / "changes.jsonl"
+    source.write_text(
+        f'{{"change_id":"a","entity_id":"a","source_version":{version},"operation":"upsert","value":"v"}}\n'
+    )
+    script = ROOT / "pipelines/apply-versioned-changes/main.py"
+    result = subprocess.run(
+        script_command(script, "--changes", str(source), "--state-dir", str(tmp_path / "state")),
+        env={key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"},
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode != 0, result.stdout
+    assert "line 1: source_version must be a 64-bit integer or null" in result.stderr
+    assert not (tmp_path / "state").exists()
+
+
 def test_change_cli_retains_complete_outcomes_across_runs(tmp_path):
     source = tmp_path / "changes.jsonl"
     rows = [
@@ -63,7 +83,7 @@ def test_change_cli_retains_complete_outcomes_across_runs(tmp_path):
     outputs = []
     for expected in ("accepted", "duplicate"):
         result = subprocess.run(
-            script_command(script, "--changes", str(source), "--state-dir", str(tmp_path / "state")),
+            script_command(script, "--changes", str(source), "--state-dir", str(tmp_path / "reader's-state")),
             cwd=script.parent,
             env={key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"},
             capture_output=True,

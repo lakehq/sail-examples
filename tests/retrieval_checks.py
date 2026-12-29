@@ -12,9 +12,11 @@ def check(spark, engine):
             (5, "a.jpg", "b.jpg", 2),
             (6, "b.jpg", "a.jpg", 1),
             (6, "b.jpg", "b.jpg", 2),
+            (7, "c.jpg", "c.jpg", 5),
+            (8, "d.jpg", "d.jpg", 6),
         ],
         "query_id long, target_file string, file string, rank int",
     )
     result = module.caption_recall(ranked).first().asDict()
-    assert result == {"captions": 2, "recall_at_1": 0.5, "recall_at_5": 1.0}, result
+    assert result == {"captions": 4, "recall_at_1": 0.25, "recall_at_5": 0.75}, result
     return {"engine": engine, **result}

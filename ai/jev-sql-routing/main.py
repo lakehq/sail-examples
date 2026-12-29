@@ -46,8 +46,8 @@ TEAMS = {
 
 
 def sql_string(value: str) -> str:
-    """A SQL string literal, with single quotes escaped."""
-    return "'" + value.replace("'", "''") + "'"
+    """A SQL string literal, with backslashes and single quotes escaped."""
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
 def ticket_text(i: int) -> str:

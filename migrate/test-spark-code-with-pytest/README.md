@@ -52,7 +52,7 @@ Current output · Sail 0.8.0.
 
 ## With the pyspark-client package
 
-- With the lightweight `pyspark-client` package, `pyspark.testing.assertDataFrameEqual` fails before it compares anything: it imports pandas-on-Spark and looks for a local Spark installation. Compare collected rows instead, as these tests do.
+- With the lightweight `pyspark-client` package, `pyspark.testing.assertDataFrameEqual` fails before it compares anything: it imports pandas-on-Spark and looks for a local Spark installation. The full `pyspark` 4.1 package needs pandas 2 for it, too. Compare collected rows instead, as these tests do.
 
 ## Use it in your project
 

@@ -27,7 +27,7 @@ def check(spark, engine):
         check=False,
     )
     assert proc.returncode == 0, f"exit {proc.returncode}: {proc.stderr[-500:]}"
-    assert "rows 5" in proc.stdout, f"unexpected output: {proc.stdout[-300:]}"
+    assert "rows 5" in proc.stdout.splitlines(), f"unexpected output: {proc.stdout[-300:]}"
     stdin = subprocess.run(
         [str(sail), "spark", "run", "-f", "-"],
         input=script.read_text(),
@@ -36,5 +36,7 @@ def check(spark, engine):
         timeout=120,
         check=False,
     )
-    assert stdin.returncode == 0 and "rows 5" in stdin.stdout, f"-f - failed: {stdin.stderr[-300:]}"
+    assert stdin.returncode == 0 and "rows 5" in stdin.stdout.splitlines(), (
+        f"-f - failed: {stdin.stderr[-300:]}"
+    )
     return {"exit": proc.returncode, "warn_at_exit": "aborting" in proc.stderr}

@@ -44,7 +44,8 @@ def check(spark, engine):
     spark.sql(
         f"CREATE OR REPLACE TEMPORARY VIEW months_2024 USING parquet OPTIONS (path '{months}/2024-*.parquet')"
     )
-    assert spark.table("months_2024").count() == 2, "a glob path in a view failed"
+    view_months = sorted(r.month for r in spark.table("months_2024").collect())
+    assert view_months == ["2024-01", "2024-02"], f"a glob path in a view gave {view_months}"
 
     spark.sql(
         "CREATE OR REPLACE TEMPORARY VIEW people (name STRING, age INT) "

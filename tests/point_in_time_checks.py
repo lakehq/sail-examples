@@ -129,6 +129,13 @@ def check(spark, engine):
     unavailable = module.build_features(spark, **dict(zero_bundle, coverage=[]))
     assert unavailable["outcomes"].collect()[0].target_units is None
 
+    # Coverage that arrives after the evaluation time cannot complete an outcome.
+    late_coverage = dict(coverage[0], available_at=time(25) + dt.timedelta(microseconds=1))
+    late_bundle = dict(zero_bundle, coverage=[late_coverage])
+    late = collect(module.build_features(spark, **late_bundle))
+    assert late["outcomes"][0]["outcome_status"] == "unavailable"
+    assert late == module.python_reference(**late_bundle)
+
     empty = collect(module.build_features(spark, [], [], [], [], decision))
     assert empty == {name: [] for name in ("features", "naive_features", "outcomes", "rejected")}
     return {

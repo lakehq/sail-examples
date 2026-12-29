@@ -6,8 +6,9 @@ FACT = {
         `approx_count_distinct` and the percentiles from `df.summary()`. When results must match, use
         `percentile`, `median` and `count(DISTINCT ...)`. `sample(fraction, seed)` and
         `randomSplit(weights, seed)` pick the rows Spark picks when the input has the same partitions. To pick
-        the same rows whatever the partitioning, filter on a hash of a key (`hash` and `xxhash64` return the
-        same values on both).""",
+        the same rows whatever the partitioning, filter on a hash of a key. `hash` and `xxhash64` return
+        the same values on both for integer, string and date keys, but can differ for DECIMAL: cast it to
+        STRING first.""",
     "engines": ["sail", "spark"],
     "order": 4,
     # Sail's approximation depends on its parallelism, which otherwise follows the machine's cores.
@@ -53,6 +54,14 @@ def check(spark, engine):
     assert tuple(hashes) == (29417773, 1485273170, -8582455328737087284, 5), (
         f"hash values on {engine}: {hashes}"
     )
+    dates = spark.sql("SELECT hash(DATE'2024-01-01'), xxhash64(DATE'2024-01-01')").first()
+    assert tuple(dates) == (-456589419, 3242891694566951137), f"date hashes on {engine}: {dates}"
+    decimal = spark.sql(
+        "SELECT hash(d), hash(CAST(d AS STRING)), hash('1.23') FROM (SELECT CAST(1.23 AS DECIMAL(10,2)) AS d)"
+    ).first()
+    assert decimal[1] == decimal[2], f"a DECIMAL cast to STRING hashes differently on {engine}: {decimal}"
+    expected = {"spark": -46242105, "sail": 93356439}[engine]
+    assert decimal[0] == expected, f"DECIMAL hash on {engine}: {decimal[0]}"
     # The exact forms agree on both engines.
     assert (row.exact, row.median, exact_distinct) == (49.5, 49.5, 10000), (row, exact_distinct)
     assert samples[0] == samples[1], f"sample(seed) did not pick the same rows twice on {engine}"

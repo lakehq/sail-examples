@@ -1,7 +1,7 @@
 ---
 title: Explore a year of taxi trips with SQL
 id: explore-taxi-trips
-facts: [query-files-directly, approximate-results-differ]
+facts: [query-files-directly, data-folders-read-subfolders, approximate-results-differ]
 summary: Find seasonal trends and rush hours in a year of NYC taxi trips.
 description: Use when you want to analyze a real dataset on your laptop with SQL (read a folder of Parquet files as one table, filter out bad records, trend by month, find peak hours, compute exact medians and percentiles, rank within groups).
 tier: analytics
