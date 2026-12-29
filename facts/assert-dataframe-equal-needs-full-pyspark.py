@@ -18,7 +18,7 @@ def check(spark, engine):
         assertDataFrameEqual(spark.range(3), spark.range(3))
     except BaseException as error:  # noqa: BLE001 - it may also end in SystemExit
         message = f"{type(error).__name__}: {error}"
-        expected = ("_builtin_table", "SPARK_HOME", "spark home", "find_spark_home", "pyspark")
+        expected = ("_builtin_table", "SPARK_HOME", "spark home", "find_spark_home")
         assert any(token.lower() in message.lower() for token in expected), f"other failure: {message[:300]}"
         return {"error": message[:160]}
     raise AssertionError("assertDataFrameEqual now works with pyspark-client; update this fact")

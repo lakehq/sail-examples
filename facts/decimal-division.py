@@ -3,7 +3,7 @@ FACT = {
     "title": "Decimal division can change precision and rounding",
     "category": "silent-behavior",
     "core": True,
-    "text": """Dividing DECIMAL values gives a different result type on Sail than on Apache Spark
+    "text": """Dividing DECIMAL values can give a different result type on Sail than on Apache Spark
         (sometimes fewer, sometimes more decimal places), and Sail truncates where Spark rounds. `7 / 60.0` is 0.1166 on Sail and 0.116667 on Spark; `CAST(2 AS DECIMAL(10,0)) /
         CAST(3 AS DECIMAL(10,0))` is 0.6666 and 0.66666666667. A literal with a decimal point, such as `60.0`,
         is a DECIMAL. For the same results on both, divide DOUBLE values (`x / 60.0D`,

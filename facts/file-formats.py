@@ -49,11 +49,11 @@ def check(spark, engine):
     avro_rows = spark.read.format("avro").load(str(work / "avro-in")).count()
     assert avro_rows == 3, f"Avro read returned {avro_rows} rows, expected 3"
 
-    (work / "orc-in").mkdir()
-    orc.write_table(pa.table({"id": [1, 2]}), str(work / "orc-in" / "part.orc"))
+    (work / "columnar-in").mkdir()
+    orc.write_table(pa.table({"id": [1, 2]}), str(work / "columnar-in" / "part.orc"))
     failures = {
-        "orc read": attempt(lambda: spark.read.orc(str(work / "orc-in")).collect()),
-        "orc write": attempt(lambda: df.write.orc(str(work / "orc-out"))),
+        "orc read": attempt(lambda: spark.read.orc(str(work / "columnar-in")).collect()),
+        "orc write": attempt(lambda: df.write.orc(str(work / "columnar-out"))),
         "image read": attempt(lambda: spark.read.format("image").load(str(work / "parquet")).collect()),
     }
     now_working = [name for name, error in failures.items() if error is None]

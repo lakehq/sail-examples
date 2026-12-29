@@ -5,9 +5,11 @@ FACT = {
     "text": """Sail reads and writes Delta Lake with no extra package: `format("delta")` writes
         (`partitionBy`, append, `replaceWhere`), `CREATE TABLE ... USING delta`, `UPDATE`, `DELETE`,
         `MERGE INTO`, time travel (`versionAsOf`, `VERSION AS OF`), `ALTER TABLE ... ADD COLUMNS`,
-        `DESCRIBE HISTORY`, `OPTIMIZE` and `VACUUM`. A `mergeSchema` append of computed (nullable) values
-        also adds a column to a table created with `CREATE TABLE t (...) USING delta`. `RESTORE` is not
-        supported; read the old version with `versionAsOf` instead. Apache Spark needs `delta-spark` with its
+        `DESCRIBE HISTORY`, `OPTIMIZE` (without `ZORDER BY`) and `VACUUM`. A `mergeSchema` append adds a
+        column when the table's columns are nullable, as in a table created with
+        `CREATE TABLE t (...) USING delta`. Make the new column nullable too, as an aggregate is: after a
+        non-nullable one, such as a literal, older rows read 0 instead of NULL. `RESTORE` is not supported;
+        read the old version with `versionAsOf` instead. Apache Spark needs `delta-spark` with its
         session extension and catalog (per the Delta Lake docs).""",
     "engines": ["sail", "spark"],
     "spark_extras": ["delta"],
@@ -81,6 +83,38 @@ def check(spark, engine):
     added.write.format("delta").mode("append").option("mergeSchema", "true").save(declared)
     evolved = sorted(tuple(r) for r in spark.read.format("delta").load(declared).collect())
     assert evolved == [(1, 1.0, None), (2, 2.0, 0.5)], f"schema evolution gave {evolved}"
+
+    # A new column that cannot be NULL, here a literal, fills the older rows with 0 on Sail.
+    literal = spark.sql("SELECT 3 AS k, 3.0D AS v, 1.0D AS x, 7 AS n")
+    literal.write.format("delta").mode("append").option("mergeSchema", "true").save(declared)
+    older = {r.n for r in spark.read.format("delta").load(declared).where("k < 3").collect()}
+    assert older == ({0} if engine == "sail" else {None}), f"older rows of a literal column: {older}"
+    # A table saved from a DataFrame with a non-nullable column does not accept a new one on Sail.
+    strict = str(Path(tempfile.mkdtemp()) / "s")
+    spark.range(1).write.format("delta").save(strict)
+    try:
+        spark.sql("SELECT 2L AS id, sum(1) AS x").write.format("delta").mode("append").option(
+            "mergeSchema", "true"
+        ).save(strict)
+        rejected = None
+    except Exception as error:  # noqa: BLE001
+        rejected = str(error)
+    if engine == "sail":
+        assert rejected and "column not found in target table" in rejected, f"strict table: {rejected}"
+    else:
+        assert rejected is None, f"Spark rejected the new column: {rejected}"
+
+    # Twelve small files give OPTIMIZE something to do; the history shows that both commands ran.
+    spark.sql(f"OPTIMIZE delta.`{long_path}`").collect()
+    spark.sql(f"VACUUM delta.`{long_path}` RETAIN 168 HOURS").collect()
+    operations = {r.operation for r in spark.sql(f"DESCRIBE HISTORY delta.`{long_path}`").collect()}
+    assert {"OPTIMIZE", "VACUUM END"} <= operations, f"history lists {sorted(operations)}"
+    assert spark.read.format("delta").load(long_path).count() == 12, "OPTIMIZE changed the rows"
+    zorder = error_for(spark, f"OPTIMIZE delta.`{long_path}` ZORDER BY (id)")
+    if engine == "sail":
+        assert zorder and "ZORDER are not implemented" in zorder, f"ZORDER BY on Sail: {zorder}"
+    else:
+        assert zorder is None, f"ZORDER BY failed on Spark: {zorder}"
 
     errors = {name: error_for(spark, sql) for name, sql in SUPPORTED.items()}
     assert not any(errors.values()), f"{engine} rejected a maintenance command: {errors}"

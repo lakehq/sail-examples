@@ -1,7 +1,7 @@
 ---
 title: Use SQL inside a Python app with pandas
 id: sql-in-a-python-app
-facts: [start-and-connect]
+facts: [start-and-connect, escape-quotes-in-sql]
 summary: Query pandas data with SQL and bring the results back to Python.
 description: Use when a Python program (a script, a service, a notebook) keeps data in pandas and you want to query it with SQL, safely parameterized, and get pandas or Arrow results back.
 tier: analytics

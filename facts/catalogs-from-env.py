@@ -26,4 +26,10 @@ def check(spark, engine):
     spark.conf.set("spark.sql.catalog.extra", "org.apache.iceberg.spark.SparkCatalog")
     after = {c.name for c in spark.catalog.listCatalogs()}
     assert "extra" not in after, f"spark.sql.catalog.* created a catalog: {after}"
+    try:
+        spark.catalog.setCurrentCatalog("extra")
+    except Exception as error:  # noqa: BLE001
+        assert "Catalog not found: extra" in str(error), f"failed for another reason: {error}"
+    else:
+        raise AssertionError("spark.sql.catalog.* now creates a catalog; update this fact")
     return {"catalogs": sorted(after), "current": current}
