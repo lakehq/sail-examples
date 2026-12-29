@@ -56,7 +56,7 @@ supplies the small demonstration batches.
 
 ## Example output
 
-Current output · Sail 0.8.0 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 orders

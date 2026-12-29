@@ -76,7 +76,7 @@ This starts with 12,000 orders whose IDs are independent across copies. Report c
 
 ## Example output
 
-Current output · Sail 0.8.0 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 original

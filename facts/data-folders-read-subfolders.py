@@ -4,8 +4,9 @@ FACT = {
     "category": "silent-behavior",
     "core": True,
     "text": """Reading a folder on Sail also reads the files in its subfolders, and a `*` in a glob matches
-        across folders: `data/2024-*.parquet` also reads `data/2024-old/x.parquet`. Apache Spark reads only
-        the files directly in the folder. Keep backups and older files outside the folder you read.""",
+        across folders: `data/2024-*.parquet` also reads `data/2024-old/x.parquet`. By default, Apache
+        Spark reads only the files directly in the folder and those in partition folders such as `month=1`.
+        Keep backups and older files outside the folder you read.""",
     "engines": ["sail", "spark"],
     "order": 8,
 }
@@ -30,6 +31,10 @@ def check(spark, engine):
         for kind, path in (("folder", root / fmt), ("glob", root / fmt / f"2024-*.{fmt}")):
             rows = spark.read.schema("v BIGINT").format(fmt).load(str(path)).collect()
             observed[f"{fmt} {kind}"] = sorted(r.v for r in rows)
+    # Both engines read partition folders.
+    (root / "parts" / "month=1").mkdir(parents=True)
+    pq.write_table(pa.table({"v": [4]}), root / "parts" / "month=1" / "x.parquet")
+    assert [r.v for r in spark.read.parquet(str(root / "parts")).collect()] == [4], "partition folder skipped"
     expected = [1, 2, 3] if engine == "sail" else [1]
     assert observed == dict.fromkeys(observed, expected), f"files read on {engine}: {observed}"
     return observed

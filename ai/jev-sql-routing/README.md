@@ -37,7 +37,7 @@ To call the real service, set `JEV_LIVE=1` and `TYPESAFE_API_KEY` in the environ
 
 ## Example output
 
-Current output · Sail 0.8.0 (revision 2).
+Current output · Sail 0.8.0.
 
 ```text
 +-------+-------+

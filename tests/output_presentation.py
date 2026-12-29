@@ -107,7 +107,8 @@ def output_presentation(script, variant="default"):
         title = f"{label} · Sail {latest['sail']}" if index == 0 else f"{label} Sail {latest['sail']}"
         if index and latest["sail"] == snapshots[-1]["runs"][-1]["sail"]:
             title = f"Earlier output · Sail {latest['sail']}"
-        if latest.get("revision", 1) > 1 or title.startswith("Earlier output"):
+        # The number only tells older outputs of one release apart; the newest needs none.
+        if index and (latest.get("revision", 1) > 1 or title.startswith("Earlier output")):
             title += f" (revision {latest.get('revision', 1)})"
         sections.append(
             {
